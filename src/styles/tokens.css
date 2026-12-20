@@ -1,0 +1,112 @@
+/* Tokens del sistema de diseño de Vitrinea. Tema claro por defecto y tema oscuro. */
+:root {
+  color-scheme: light;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'DM Sans Variable', 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --bg: #efe6d6;
+  --bg-soft: #f4ecde;
+  --bg-warm: #f7f0e4;
+  --surface: #ffffff;
+  --surface-2: #f5efe4;
+  --surface-3: #e9dfce;
+  --surface-inverse: #1e1f1c;
+
+  --ink: #24231f;
+  --ink-2: #5e5a50;
+  --ink-3: #666053;
+  --line: #dcd1be;
+  --line-strong: #8a8578;
+
+  --brand: #c96a4b;
+  --brand-strong: #a8553a;
+  --brand-solid: #c96a4b;
+  --brand-solid-hover: #d97c5e;
+  --brand-soft: #f8e4db;
+  --brand-ink: #8f452f;
+  --on-brand: #161513;
+
+  --sun: #e0b24a;
+  --sun-soft: #fbf1da;
+  --sun-ink: #5c430d;
+
+  --teal: #1f5c45;
+  --teal-solid: #1f5c45;
+  --teal-soft: #ddece4;
+  --teal-ink: #1f5c45;
+
+  --danger: #b3402f;
+  --danger-soft: #f8e1dc;
+  --success: #1f5c45;
+  --success-soft: #ddece4;
+  --info-soft: #dfe8ef;
+  --focus: #2e4a62;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(22, 21, 19, 0.06);
+  --shadow-sm: 0 4px 14px rgba(22, 21, 19, 0.07);
+  --shadow-md: 0 12px 32px rgba(22, 21, 19, 0.1);
+  --shadow-lg: 0 24px 60px rgba(22, 21, 19, 0.16);
+
+  --header-height: 72px;
+  --bottom-nav-height: 68px;
+  --content-max: 1240px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 160ms var(--ease-out);
+  --transition-base: 240ms var(--ease-out);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #1e1f1c;
+  --bg-soft: #23241f;
+  --bg-warm: #22231d;
+  --surface: #26271f;
+  --surface-2: #2f3028;
+  --surface-3: #3a3b32;
+  --surface-inverse: #f2eadb;
+
+  --ink: #f3eee2;
+  --ink-2: #cfc9ba;
+  --ink-3: #b0aa9c;
+  --line: #383930;
+  --line-strong: #8a8578;
+
+  --brand: #e89377;
+  --brand-strong: #f0a58d;
+  --brand-solid: #c96a4b;
+  --brand-solid-hover: #d97c5e;
+  --brand-soft: #3a2a22;
+  --brand-ink: #f0b09a;
+  --on-brand: #161513;
+
+  --sun: #e0b24a;
+  --sun-soft: #3a311c;
+  --sun-ink: #f0d28c;
+
+  --teal: #7cc0a6;
+  --teal-solid: #1f5c45;
+  --teal-soft: #1b3a2f;
+  --teal-ink: #9ad3bc;
+
+  --danger: #f08d7c;
+  --danger-soft: #3a1f1a;
+  --success: #7fc8a9;
+  --success-soft: #17352a;
+  --info-soft: #1e2e3d;
+  --focus: #8fb3cf;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
