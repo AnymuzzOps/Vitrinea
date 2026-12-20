@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, MapPin, Sparkles } from 'lucide-react';
 import type { Business } from '../../types';
@@ -18,12 +18,20 @@ export const BusinessCard = memo(function BusinessCard({ business }: BusinessCar
   const { isFavorite, toggleFavorite, state } = useApp();
   const category = getCategory(business.primaryCategory);
   const favorite = isFavorite(business.id);
-  const offerCount = state.products.filter(
-    (product) =>
-      product.businessId === business.id &&
-      typeof product.offerPrice === 'number' &&
-      product.offerPrice < product.price,
-  ).length;
+  const offerCount = useMemo(
+    () =>
+      state.products.reduce(
+        (count, product) =>
+          count +
+          (product.businessId === business.id &&
+          typeof product.offerPrice === 'number' &&
+          product.offerPrice < product.price
+            ? 1
+            : 0),
+        0,
+      ),
+    [state.products, business.id],
+  );
 
   return (
     <article className={styles.card}>
