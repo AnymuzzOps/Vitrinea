@@ -141,13 +141,13 @@ export function AppLayout() {
               <div className={styles.footerCol}>
                 <h3>Emprendedores</h3>
                 <Link to="/publicar">Inscribir emprendimiento</Link>
-                <a href={PUBLICATIONS_ADMIN} target="_blank" rel="noopener noreferrer">Gestionar solicitudes</a>
               </div>
             </div>
           </div>
           <p className={styles.footerNote}>
             {IDENTITY.demoNotice} {IDENTITY.slogan}.
           </p>
+          <a href={PUBLICATIONS_ADMIN} className={styles.footerAdmin} target="_blank" rel="noopener noreferrer">Administración</a>
         </div>
       </footer>
 

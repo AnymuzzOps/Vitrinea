@@ -8,7 +8,7 @@ import { useApp } from '../state/AppContext';
 import type { CategoryId, DeliveryMethod, DeliveryStatus } from '../types';
 import styles from './PublishPage.module.css';
 
-import { compressCover, sendPublication, PUBLICATIONS_ADMIN, normalizePublicUrl } from '../services/publications';
+import { compressCover, sendPublication, normalizePublicUrl } from '../services/publications';
 export function cleanInstagram(value: string): string | null {
   let input = value.trim();
   if(/^(www\.)?instagram\.com\//i.test(input)) input='https://'+input;
@@ -130,7 +130,6 @@ export function PublishPage() {
       <aside className={styles.aside}>
         <span className={styles.kicker}>Cómo funciona</span><ol><li><b>Completa tu ficha.</b><span>Agrega tu Instagram, una foto de perfil y una portada.</span></li><li><b>Envíala directamente.</b><span>La inscripción es gratuita, sin crear cuenta ni compartir tu contraseña.</span></li><li><b>Revisamos y publicamos.</b><span>Una vez aprobada, tu ficha estará visible para todos. Los espacios destacados se asignan según disponibilidad.</span></li></ol>
         <Link to="/explorar" className={styles.link}>Volver al catálogo</Link>
-        <a href={PUBLICATIONS_ADMIN} className={styles.link} target="_blank" rel="noopener noreferrer">Acceso administrador</a>
       </aside>
     </div>
   </div>

@@ -47,6 +47,7 @@ try{
 
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Vitrina overflow '+width);
   await page.goto(base+'#/publicar');
+  const adminLink=page.locator('footer').getByRole('link',{name:'Administración',exact:true});assert.equal(await adminLink.count(),1);assert.equal(await adminLink.getAttribute('href'),'https://vitrinea-publicaciones.spunkydrive.chatgpt.site/admin');assert.equal(await page.getByRole('link',{name:'Acceso administrador',exact:true}).count(),0);
   await page.getByText('¿Ya tienes una vitrina?',{exact:true}).waitFor();
   await page.getByPlaceholder('@mi.emprendimiento o enlace del perfil').fill('@ia.bcm');
   await page.getByText('Encontramos la ficha de BCM IA.',{exact:true}).waitFor();
