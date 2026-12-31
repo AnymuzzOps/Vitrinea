@@ -452,66 +452,81 @@
   }
 }
 
-/* Escaparate físico: una sola estructura de cristal y madera, con repisas continuas. */
+/* Boutique contemporánea: perfiles metálicos, vidrio claro, luz de exposición
+   y repisas continuas. Los emprendimientos son las únicas piezas decorativas. */
 .page{padding-top:12px;gap:42px}
-.exhibition{display:grid;gap:12px;min-width:0;padding:clamp(6px,1.2vw,16px) 0}
-.exhibitionHeader{display:flex;justify-content:space-between;align-items:end;gap:14px;min-width:0}
+.exhibition{display:grid;gap:11px;min-width:0;padding:clamp(6px,1.2vw,16px) 0}
+.exhibitionHeader{display:flex;justify-content:space-between;align-items:end;gap:14px;min-width:0;padding:3px 0 5px}
 .heroTextBlock{display:grid;gap:7px;min-width:0}
-.edition{font-size:.68rem;letter-spacing:.14em;font-weight:800;color:var(--brand-ink)}
-.exhibition .heroTitle{font-size:clamp(2rem,4.2vw,3.65rem);max-width:none;letter-spacing:-.055em;line-height:1.01}
+.edition{font-size:.65rem;letter-spacing:.13em;font-weight:750;color:var(--brand-ink)}
+.exhibition .heroTitle{font-size:clamp(2rem,4vw,3.6rem);max-width:none;letter-spacing:-.055em;line-height:1.03}
 .exhibition .heroTitle em{font-style:normal;color:var(--brand-ink)}
-.exhibition .heroText{font-size:clamp(.78rem,1.3vw,.94rem);color:var(--ink-2);line-height:1.3}
-.heroPublish{flex:none}
-.cabinet{border:1px solid #644c30;background:linear-gradient(105deg,#8b6742 0%,#ac8657 30%,#745336 100%);border-radius:7px;box-shadow:0 14px 25px #432d2330,0 2px 3px #432d2370,inset 0 1px #e3c596;overflow:hidden;min-width:0;padding:5px}
-.cabinetCornice,.cabinetBase{display:flex;gap:9px;align-items:center;justify-content:space-between;padding:7px 13px;background:repeating-linear-gradient(0deg,#73523220 0px,#73523220 1px,transparent 1px,transparent 4px),linear-gradient(#ac8656,#8e6b43);color:#fff6db;text-shadow:0 1px 1px #432d23;font-weight:800;border-radius:3px;box-shadow:inset 0 1px #e2bc86,inset 0 -1px #62482e;font-size:.72rem;letter-spacing:.13em}
-.cabinetCornice small{font-size:.62rem;letter-spacing:.15em;color:#fff2d6;font-weight:600}
-.exhibitionGrid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#e5dbca;border:5px solid #493a29;border-radius:2px;box-shadow:inset 0 6px 14px #53473760;isolation:isolate;min-width:0}
-.exhibitionGrid::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(112deg,transparent 0 12%,#fff9 12.2%,#ffffff40 17%,transparent 17.2% 39%,#ffffff55 39.3%,#ffffff0a 44%,transparent 44.2% 74%,#ffffff60 74.2%,transparent 75%);box-shadow:inset 0 0 12px #fff7,inset 0 0 0 1px #f8fff9c9;opacity:.62}
-.exhibitCard,.openSlot{min-width:0;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;padding:clamp(7px,1.1vw,14px) clamp(6px,1vw,13px) 10px;min-height:0;height:clamp(138px,19vh,194px);text-align:center;color:#372d24;background:radial-gradient(ellipse at 50% 0,#fffefa 0%,#f4ead9 48%,#e3d3b8 80%,#c4ab85);border-right:2px solid #9f8d72;border-left:1px solid #fff7e7;border-bottom:8px solid #92704a;box-shadow:inset 0 5px 6px #fff8cc,inset 0 -10px 13px #8a6f4530,0 1px #543b21}
-.exhibitCard:focus-visible,.openSlot:focus-visible{outline-offset:-5px;z-index:4}
-.exhibitCard:hover,.openSlot:hover{background:radial-gradient(ellipse at 50% 0,#fff 0%,#f9e9cb 55%,#d8b986);filter:brightness(1.04)}
-.slotNumber{position:absolute;top:5px;left:7px;font-size:.58rem;letter-spacing:.06em;color:#6e5b41;font-weight:800}
-.exhibitImage{height:100%;width:100%;min-height:0;display:grid;place-items:center;padding:5px 0 4px}
-.exhibitImage img{width:100%;height:100%;max-height:110px;object-fit:cover;border-radius:3px;box-shadow:0 5px 12px #31251e50;border:1px solid #c0a979}
-.slotArt{height:100%;display:grid;place-items:center;min-height:0}
-.slotArt>span{display:grid;place-items:center;width:41px;height:41px;border:1px solid #b9a278;border-radius:50%;background:#fff7e7;color:#826744;box-shadow:inset 0 1px 5px #ffffffe0,0 6px 12px #6b54302b}
-.exhibitPlaque{position:relative;z-index:2;background:linear-gradient(#fff7dc,#e4d0a6);border:1px solid #bfa47a;border-radius:2px;padding:4px 3px;min-width:0;box-shadow:0 2px 3px #9f7b484a;line-height:1.15}
-.exhibitPlaque strong,.exhibitPlaque small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.exhibitPlaque strong{font-size:clamp(.7rem,1vw,.86rem);font-weight:800}
-.exhibitPlaque small{font-size:clamp(.57rem,.85vw,.7rem);color:#6e5435;margin-top:2px}
-.cabinetBase{justify-content:flex-start;font-size:.65rem;letter-spacing:.015em;padding:6px 12px}
-.cabinetLabel{margin-left:auto;font-size:.58rem;letter-spacing:.1em}
+.exhibition .heroText{font-size:clamp(.78rem,1.3vw,.94rem);color:var(--ink-2);line-height:1.35}
+.heroPublish{flex:none;white-space:nowrap}
+.cabinet{position:relative;min-width:0;isolation:isolate;padding:1px;border-radius:12px;overflow:hidden;background:linear-gradient(130deg,#a8b1ad,#414e4c 25%,#86908b 51%,#394542 78%,#aeb4af);box-shadow:0 18px 32px #33423c1c,0 3px 8px #2f38351e}
+.cabinetCornice,.cabinetBase{position:relative;display:flex;align-items:center;justify-content:space-between;gap:9px;background:#fdfdfa;color:#293a35;padding:9px 14px;font-size:.72rem;font-weight:650;letter-spacing:.015em}
+.cabinetCornice{margin:2px 2px 0;border-radius:9px 9px 0 0;border-bottom:1px solid #a4b1aa}
+.cabinetCornice>span:first-child{font-size:1rem;font-family:var(--font-display);font-weight:750;letter-spacing:-.03em;white-space:nowrap}
+.cabinetCornice>span:first-child i{font-size:.6rem;font-style:normal;vertical-align:top;margin-left:3px;color:#87908b;letter-spacing:.02em}
+.cabinetCornice small{font-size:.62rem;letter-spacing:.13em;color:#64736c;font-weight:650}
+.cabinetCornice>span:last-child{font-variant-numeric:tabular-nums;font-size:.75rem;color:#53655e}
+.exhibitionGrid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#e5eeeb;border:3px solid #74827d;box-shadow:inset 0 5px 10px #29443e26;isolation:isolate;min-width:0}
+.exhibitionGrid::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 12px #8daaa641,inset 2px 0 0 #ffffffa0,inset -2px 0 0 #ffffffa0}
+.exhibitionGrid::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(116deg,transparent 0 9%,#ffffff87 9.15%,#ffffff20 13%,transparent 13.2% 37%,#ffffff4a 37.15%,#ffffff16 44%,transparent 44.2% 77%,#ffffff44 77.16%,transparent 77.4%);opacity:.67}
+.exhibitCard,.openSlot{min-width:0;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;gap:4px;padding:12px 8px 9px;height:clamp(138px,19.2vh,194px);min-height:0;text-align:center;color:#293a35;background:linear-gradient(180deg,#fffef9 0%,#f4f8f4 56%,#e9efed 82%,#d5dfda 100%);border-bottom:7px solid transparent;border-image:linear-gradient(180deg,#fbfffc 0%,#c6d7d1 26%,#7e9a92 40%,#cbdcd7 57%,#697f77 88%,#c4d1cd 100%) 1;box-shadow:inset 0 6px 12px #fffdf0d9,inset 0 -11px 14px #829f9217}
+.exhibitCard::after,.openSlot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11px;pointer-events:none;background:linear-gradient(180deg,transparent,#a6b9af24)}
+.exhibitCard:focus-visible,.openSlot:focus-visible{outline-offset:-4px;z-index:4}
+.exhibitCard:hover,.openSlot:hover{background:linear-gradient(180deg,#fff 0%,#f5fbf8 60%,#d7e7df 100%)}
+.slotNumber{position:absolute;top:6px;left:8px;font-size:.58rem;letter-spacing:.04em;color:#63736d;font-weight:600;font-variant-numeric:tabular-nums;z-index:1}
+.exhibitImage{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center;padding:3px 0 6px;isolation:isolate}
+.exhibitImage::before,.slotArt::before{content:"";position:absolute;bottom:0;left:10%;right:10%;height:8px;border-radius:50%;background:#42665935;filter:blur(4px);z-index:-1}
+.exhibitImage img{width:min(100%,160px);height:100%;min-height:0;object-fit:contain;border-radius:5px;background:#fbfcfa;border:1px solid #e0e7e2;box-shadow:0 6px 12px #34473a24,0 1px 2px #34473a1c}
+.slotArt{position:relative;display:grid;place-items:center;height:100%;width:100%;min-height:0;isolation:isolate}
+.slotArt>span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#6e837a;border:1px solid #b7c9c1;background:#fff8;box-shadow:0 1px 2px #455b4e0a}
+.slotArt>span svg{width:19px}
+.exhibitPlaque{width:100%;min-width:0;position:relative;z-index:2;line-height:1.2;color:#35453e;text-align:center}
+.exhibitPlaque strong,.exhibitPlaque small{display:block;overflow-wrap:anywhere}
+.exhibitPlaque strong{font-size:clamp(.73rem,1vw,.9rem);font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.exhibitPlaque small{font-size:clamp(.57rem,.8vw,.68rem);color:#54675e;margin-top:3px}
+.openSlot .exhibitPlaque small{font-weight:500;color:#697b72;margin-top:0}
+.cabinetBase{margin:0 2px 2px;border-radius:0 0 9px 9px;justify-content:flex-start;font-size:.68rem;letter-spacing:.02em;padding:7px 12px;border-top:1px solid #a1b2ab}
+.cabinetBase svg{color:#5a756a}
+.cabinetLabel{margin-left:auto;font-size:.55rem;letter-spacing:.095em;color:#75827d}
 .galleryFooter{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ink-3);font-size:.77rem}
 .galleryFooter .viewAll{font-size:.78rem}
 @media(max-width:767px){
-  .page{padding-top:8px;gap:32px}
-  .exhibition{gap:8px;padding:6px 0}
-  .exhibitionHeader{align-items:center}
-  .heroTextBlock{gap:4px}
-  .edition{font-size:.55rem;letter-spacing:.06em}
-  .exhibition .heroTitle{font-size:clamp(1.65rem,5.3vw,2.6rem)}
-  .exhibition .heroText{font-size:.73rem}
-  .heroPublish{font-size:.69rem;padding:6px 8px!important;min-height:38px!important;white-space:nowrap;gap:3px}
-  .heroPublish svg{width:13px}
-  .cabinet{padding:3px}
-  .cabinetCornice{padding:5px 7px;font-size:.55rem;letter-spacing:.06em}
-  .cabinetCornice small{font-size:.46rem;letter-spacing:.035em}
-  .cabinetBase{padding:4px 7px;font-size:.58rem}
-  .cabinetBase svg{width:12px}
-  .cabinetLabel{font-size:.45rem}
-  .exhibitionGrid{grid-template-columns:repeat(2,minmax(0,1fr));border-width:3px}
-  .exhibitCard,.openSlot{height:clamp(67px,10.3svh,100px);padding:6px 5px 4px;border-bottom-width:5px;grid-template-columns:1fr 1.4fr;grid-template-rows:minmax(0,1fr);gap:5px}
-  .slotNumber{font-size:.47rem;left:3px;top:2px}
-  .slotArt>span{width:27px;height:27px}
-  .slotArt svg{width:16px}
-  .exhibitImage{padding:3px 0;height:100%;overflow:hidden}
-  .exhibitImage img{object-fit:cover;max-height:100%}
-  .exhibitPlaque{padding:4px 2px}
-  .exhibitPlaque strong{font-size:.61rem}
-  .exhibitPlaque small{font-size:.49rem}
-  .galleryFooter{font-size:.63rem}
-  .galleryFooter .viewAll{font-size:.69rem}
+ .page{padding-top:8px;gap:32px}
+ .exhibition{gap:8px;padding:6px 0}
+ .exhibitionHeader{align-items:center;padding-bottom:2px}
+ .heroTextBlock{gap:4px}
+ .edition{font-size:.55rem;letter-spacing:.065em}
+ .exhibition .heroTitle{font-size:clamp(1.65rem,5.3vw,2.6rem)}
+ .exhibition .heroText{font-size:.73rem}
+ .heroPublish{font-size:.69rem;padding:6px 8px!important;min-height:38px!important;gap:3px}
+ .heroPublish svg{width:13px}
+ .cabinet{border-radius:10px}
+ .cabinetCornice{padding:6px 9px;font-size:.55rem}
+ .cabinetCornice>span:first-child{font-size:.85rem}
+ .cabinetCornice small{font-size:.47rem;letter-spacing:.055em}
+ .cabinetCornice>span:last-child{font-size:.6rem}
+ .cabinetBase{padding:5px 8px;font-size:.59rem}
+ .cabinetBase svg{width:12px}
+ .cabinetLabel{font-size:.45rem}
+ .exhibitionGrid{grid-template-columns:repeat(2,minmax(0,1fr));border-width:2px}
+ .exhibitCard,.openSlot{height:clamp(67px,10.3svh,100px);padding:5px 7px 3px;border-bottom-width:5px;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:minmax(0,1fr);gap:6px;justify-items:stretch}
+ .exhibitCard:nth-child(odd),.openSlot:nth-child(odd){box-shadow:inset -1px 0 #b3c7be70,inset 0 6px 12px #fffdf0d9,inset 0 -11px 14px #829f9217}
+ .slotNumber{font-size:.48rem;left:4px;top:2px}
+ .slotArt>span{width:28px;height:28px}
+ .slotArt>span svg{width:15px}
+ .exhibitImage{padding:3px 0;height:100%;overflow:hidden}
+ .exhibitImage img{height:100%;width:100%;max-width:74px;box-shadow:0 4px 8px #34473a26}
+ .exhibitPlaque{text-align:left;padding:2px 1px}
+ .exhibitPlaque strong{font-size:.67rem;line-height:1.15}
+ .exhibitPlaque small{font-size:.56rem}
+ .openSlot .exhibitPlaque small{font-size:.58rem}
+ .galleryFooter{font-size:.63rem}
+ .galleryFooter .viewAll{font-size:.69rem}
 }
-@media(max-width:360px){.exhibition .heroText{display:none}.cabinetCornice small{letter-spacing:0}.heroPublish{font-size:.64rem}.exhibitPlaque small{font-size:.45rem}}
+@media(max-width:360px){.exhibition .heroText{display:none}.cabinetCornice small{letter-spacing:0}.heroPublish{font-size:.64rem}.exhibitPlaque small{font-size:.49rem}}
 @media(min-width:768px) and (max-height:700px){.exhibitCard,.openSlot{height:125px}.exhibition .heroTitle{font-size:2.6rem}.exhibitImage img{max-height:65px}}
 @media(max-width:767px) and (max-height:680px){.exhibitCard,.openSlot{height:clamp(49px,9.25svh,67px)}.exhibition .heroText{display:none}.galleryFooter{display:none}}

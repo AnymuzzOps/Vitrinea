@@ -7,8 +7,8 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bi
 const base=process.argv[2]||'http://127.0.0.1:4173/Vitrinea/';
 await mkdir('evidencias',{recursive:true});
 try{
- for(const width of [320,390,768,1440]){
-  const page=await browser.newPage({viewport:{width,height:width<768?844:960},reducedMotion:'reduce'});
+ for(const [width,height] of [[320,568],[390,844],[430,932],[768,960],[1440,960]]){
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('vitrinea:production:v1',JSON.stringify({version:1,businesses:[{id:'ficticio'}],users:[{id:'ficticio'}],favorites:['ficticio'],preferences:{theme:'light',interests:[]}})));
   await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[]},headers:{'Access-Control-Allow-Origin':'*'}}));
@@ -21,7 +21,7 @@ try{
   assert.equal(await gallery.getByText('Espacio disponible',{exact:true}).count(),available);
   assert.equal(await page.getByText('ficticio',{exact:true}).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Home overflow '+width);
-  const bounds=await gallery.boundingBox();assert.ok(bounds.y+bounds.height <= (width<768?844:960)-50,'10 espacios no caben en hero '+width+': '+JSON.stringify(bounds));
+  const bounds=await gallery.boundingBox();assert.ok(bounds.y+bounds.height <= height-50,'10 espacios no caben en hero '+width+': '+JSON.stringify(bounds));
   await page.screenshot({path:'evidencias/home-'+width+'.png',fullPage:false});
   await gallery.getByRole('link',{name:'Ver vitrina de BCM IA'}).click();
   await page.getByRole('heading',{name:'BCM IA',exact:true}).waitFor();
@@ -41,6 +41,6 @@ try{
   await page.goto(base+'#/explorar');
   await page.getByText('BCM IA',{exact:true}).first().waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Explorar overflow '+width);
-  assert.deepEqual(errors,[]);await page.close();console.log(width,'px OK')
+  assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height,'px OK')
  }
 }finally{await browser.close()}

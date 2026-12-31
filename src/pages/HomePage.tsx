@@ -34,7 +34,7 @@ export function HomePage() {
         <Link to="/publicar" className={'btn btn-primary '+styles.heroPublish}>Exponer gratis <Plus size={17}/></Link>
       </div>
       <div className={styles.cabinet}>
-        <div className={styles.cabinetCornice}><span>VITRINEA</span><small>EXPOSICIÓN DE EMPRENDIMIENTOS</small><span>{String(featured.length).padStart(2,'0')} / 10</span></div>
+        <div className={styles.cabinetCornice}><span>La vitrina <i>01</i></span><small>EMPRENDIMIENTOS DESTACADOS</small><span>{String(featured.length).padStart(2,'0')} / 10</span></div>
         <div className={styles.exhibitionGrid} aria-label="Diez espacios de exposición">
           {slots.map((business,i)=>business?
             <Link className={styles.exhibitCard} to={'/vitrina/'+business.slug} key={business.id} aria-label={'Ver vitrina de '+business.name}>
@@ -44,10 +44,10 @@ export function HomePage() {
             </Link>:
             <Link key={'slot-'+i} to="/publicar" className={styles.openSlot} aria-label={'Postular al espacio '+(i+1)+' gratuito'}>
               <span className={styles.slotNumber}>{String(i+1).padStart(2,'0')}</span>
-              <div className={styles.slotArt}><span><Plus size={25} strokeWidth={1.4}/></span></div><div className={styles.exhibitPlaque}><strong>Tu vitrina aquí</strong><small>Espacio disponible</small></div>
+              <div className={styles.slotArt}><span><Plus size={25} strokeWidth={1.4}/></span></div><div className={styles.exhibitPlaque}><small>Espacio disponible</small></div>
             </Link>)}
         </div>
-        <div className={styles.cabinetBase}><Store size={15}/> <span>{SLOTS-featured.length} espacios gratuitos disponibles</span><span className={styles.cabinetLabel}>VITRINA 01</span></div>
+        <div className={styles.cabinetBase}><Store size={15}/> <span>{SLOTS-featured.length} espacios gratuitos disponibles</span><span className={styles.cabinetLabel}>EDICIÓN INAUGURAL</span></div>
       </div>
       <div className={styles.galleryFooter}><span>Conecta directamente con cada emprendimiento.</span><Link className={styles.viewAll} to="/explorar">Ver todos <ArrowRight size={16}/></Link></div>
     </section>
