@@ -22,11 +22,11 @@ Para una futura migración del backend bajo una cuenta Cloudflare propia, el cli
 
 ## Alternativa: Workers con archivos estáticos (también gratis)
 
-Si al importar Git el panel muestra "Configura tu proyecto Worker", usa esta alternativa. `wrangler.jsonc` despliega el frontend Vite desde `dist` sin ejecutar un Worker para las solicitudes estáticas. No activa planes de pago.
+Si al importar Git el panel muestra "Configura tu proyecto Worker", usa esta alternativa. `wrangler.worker.jsonc` despliega el frontend Vite desde `dist` sin ejecutar un Worker para las solicitudes estáticas. No activa planes de pago.
 
 - Nombre: `vitrinea`
 - Compilación: `VITE_BASE_PATH=/ npm run build`
-- Implementación: `npx wrangler deploy`
+- Implementación: `npx wrangler deploy --config wrangler.worker.jsonc`
 - Compilaciones de vista previa: puedes desactivarlas durante el lanzamiento.
 
 La dirección será un subdominio `workers.dev` de tu cuenta. Comparte la dirección real para habilitar la API de publicaciones. [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/).

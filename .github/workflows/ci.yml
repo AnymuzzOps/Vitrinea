@@ -46,4 +46,4 @@ jobs:
           ! grep -q 'src="/Vitrinea/assets/' dist/index.html
 
       - name: Validar configuración Worker estático
-        run: node -e "const c=JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8')); if(c.assets.directory!=='./dist'||c.assets.not_found_handling!=='single-page-application') process.exit(1)"
+        run: node -e "const c=JSON.parse(require('fs').readFileSync('wrangler.worker.jsonc','utf8')); if(c.assets.directory!=='./dist'||c.assets.not_found_handling!=='single-page-application') process.exit(1)"
