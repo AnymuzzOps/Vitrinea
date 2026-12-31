@@ -606,14 +606,6 @@
 .openSlot .slotNumber,.openSlot .exhibitPlaque small{color:var(--ink-2);font-weight:650}
 .exhibitCard .exhibitProfile{box-shadow:none}
 .exhibitBackdrop::after{background:linear-gradient(180deg,#10141014 0%,#10141045 40%,#101410e8 100%)}
-.workProof{display:none}
-@media(min-width:900px){
- .workProof{display:flex;flex:none;align-items:center;gap:10px;max-width:236px;color:var(--ink-2);font-size:.75rem;line-height:1.25}
- .workProof img{width:118px;height:65px;object-fit:contain;border:1px solid var(--line);background:var(--surface)}
- .workProof img[hidden]{display:none}
- .workProof strong{display:block;color:var(--ink);font-size:.9rem}
- .workProof:hover strong{text-decoration:underline}
-}
 @media(max-width:767px){.exhibitBackdrop::after{background:linear-gradient(90deg,#10141038 0%,#1014109c 35%,#101410ed 100%)}}
 .sectionTitle{margin-top:0}
 .categoryCard{border-radius:10px;border:1px solid var(--line);background:var(--surface);box-shadow:none}
