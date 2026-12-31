@@ -546,3 +546,37 @@
 .feedbackThanks{background:var(--teal-soft);border-radius:12px;padding:16px}
 @media(min-width:768px){.feedback{grid-template-columns:1fr 1.2fr;gap:32px}}
 @media(max-width:767px){.exhibitionHeader{padding:5px 0 8px}.exhibition .heroTitle{font-size:clamp(1.65rem,6vw,2.6rem)}.cabinetLink{font-size:.65rem}.feedback{gap:14px}}
+
+/* Las fichas ocupadas exponen dos imágenes independientes: portada de fondo
+   y logo en primer plano. Nunca se recorta el nombre con puntos suspensivos. */
+.exhibitCard,.openSlot{height:auto;min-height:clamp(138px,19.2vh,194px);align-self:stretch}
+.exhibitCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:9px;isolation:isolate;overflow:hidden;padding:18px 12px 12px;box-shadow:none;background:#283c34;text-align:left}
+.exhibitBackdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.exhibitBackdrop img{width:100%;height:100%;object-fit:cover;object-position:center}
+.exhibitBackdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,27,22,.18) 0%,rgba(14,27,22,.38) 40%,rgba(14,27,22,.94) 100%)}
+.exhibitCard:hover .exhibitBackdrop img{filter:brightness(1.12)}
+.exhibitCard .slotNumber{color:#fff;text-shadow:0 1px 4px #000;z-index:2}
+.exhibitCard .exhibitProfile{display:grid;place-items:center;position:relative;flex:none;width:51px;height:51px;border-radius:10px;overflow:hidden;border:2px solid #fff;background:#f8faf7;color:#3d6553;box-shadow:0 3px 10px #0005;z-index:1}
+.exhibitProfile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.exhibitProfile img[hidden]{display:none}
+.exhibitCard .exhibitPlaque{width:100%;color:#fff;text-align:left;line-height:1.25;z-index:1}
+.exhibitCard .exhibitPlaque strong{display:block;white-space:normal;overflow:visible;overflow-wrap:anywhere;-webkit-line-clamp:unset;-webkit-box-orient:initial;font-size:clamp(.8rem,1.05vw,1rem);font-weight:800;text-shadow:0 1px 3px #0007}
+.exhibitCard .exhibitPlaque small{color:#e3eee8;font-size:.68rem;margin-top:3px}
+.exhibitCard::after{background:none}
+@media(max-width:767px){
+ .exhibitCard,.openSlot{height:auto;min-height:clamp(67px,10.3svh,100px)}
+ .exhibitCard{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:6px;padding:10px 7px 7px;box-shadow:none}
+ .exhibitCard .exhibitProfile{width:36px;height:36px;border-radius:8px;border-width:1px}
+ .exhibitBackdrop::after{background:linear-gradient(90deg,#11271c4d 0%,#12291caa 33%,#0b1b14ee 100%)}
+ .exhibitCard .exhibitPlaque strong{font-size:.7rem;line-height:1.2}
+ .exhibitCard .exhibitPlaque small{font-size:.58rem}
+ .exhibitCard:nth-child(odd){box-shadow:none}
+}
+@media(max-width:767px) and (max-height:680px){
+ .exhibitCard,.openSlot{min-height:clamp(49px,9.25svh,67px)}
+ .exhibitCard{grid-template-columns:27px minmax(0,1fr);padding:5px 5px 4px;gap:5px}
+ .exhibitCard .exhibitProfile{width:27px;height:27px;border-radius:6px}
+ .exhibitCard .exhibitPlaque strong{font-size:.65rem}
+ .exhibitCard .exhibitPlaque small{font-size:.51rem}
+}
+@media(min-width:768px) and (max-height:700px){.exhibitCard,.openSlot{min-height:125px}}

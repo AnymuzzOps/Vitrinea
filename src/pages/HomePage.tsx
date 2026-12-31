@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Plus, Search, MessageCircle } from 'lucide-react';
+import { ArrowRight, Plus, Search, MessageCircle, Store } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { CATEGORIES, getCategory } from '../config/categories';
 import { REGIONS } from '../config/chile';
@@ -38,7 +38,8 @@ export function HomePage() {
           {slots.map((business,i)=>business?
             <Link className={styles.exhibitCard} to={'/vitrina/'+business.slug} key={business.id} aria-label={'Ver vitrina de '+business.name}>
               <span className={styles.slotNumber}>{String(i+1).padStart(2,'0')}</span>
-              <div className={styles.exhibitImage}><img src={resolveImageSrc(business.cover)} alt={'Portada de '+business.name} loading="eager" decoding="async" referrerPolicy="no-referrer" onError={e=>{if(!e.currentTarget.src.endsWith('/images/businesses/placeholder.svg'))e.currentTarget.src=resolveImageSrc(FALLBACK_COVER)}}/></div>
+              <div className={styles.exhibitBackdrop}><img src={resolveImageSrc(business.cover)} alt={'Portada de '+business.name} loading="eager" decoding="async" referrerPolicy="no-referrer" onError={e=>{if(!e.currentTarget.src.endsWith('/images/businesses/placeholder.svg'))e.currentTarget.src=resolveImageSrc(FALLBACK_COVER)}}/></div>
+              <div className={styles.exhibitProfile}><Store size={20} aria-hidden="true"/>{business.logo&&<img key={business.logo} src={resolveImageSrc(business.logo)} alt={'Foto de perfil de '+business.name} decoding="async" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}}/>}</div>
               <div className={styles.exhibitPlaque}><strong>{business.name}</strong><small>{getCategory(business.primaryCategory).shortName}</small></div>
             </Link>:
             <Link key={'slot-'+i} to="/publicar" className={styles.openSlot} aria-label={'Postular al espacio '+(i+1)+' gratuito'}>

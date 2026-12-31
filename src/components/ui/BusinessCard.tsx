@@ -51,6 +51,7 @@ export const BusinessCard = memo(function BusinessCard({ business }: BusinessCar
           width={640}
           height={400}
         />
+        {business.logo&&<span className={styles.profileImage}><img src={resolveImageSrc(business.logo)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.parentElement!.hidden=true}}/></span>}
       </Link>
 
       <div className={styles.badges}>

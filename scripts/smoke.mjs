@@ -19,6 +19,7 @@ try{
   const gallery=page.locator('[aria-label="Diez espacios de exposición"]');
   assert.equal(await gallery.locator(':scope > *').count(),10);
   assert.equal(await gallery.getByText('BCM IA',{exact:true}).count(),1);
+  const actualCard=gallery.getByRole('link',{name:'Ver vitrina de BCM IA'});assert.equal(await actualCard.locator('img[alt="Portada de BCM IA"]').count(),1);assert.equal(await actualCard.locator('img[alt="Foto de perfil de BCM IA"]').count(),1);
   assert.equal(await gallery.getByText('Espacio disponible',{exact:true}).count(),available);
   assert.equal(await page.getByText('ficticio',{exact:true}).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Home overflow '+width);
@@ -76,6 +77,17 @@ try{
   await page.getByText('Lunes a viernes: 09:00 a 18:00',{exact:true}).waitFor();
   assert.equal(await page.locator('img[alt="Logo de Negocio real"]').getAttribute('src'),sent.logo);assert.equal(await page.locator('img[alt="Portada de Negocio real"]').getAttribute('src'),sent.cover);await page.getByText('Despacho a domicilio',{exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Visitar sitio web',exact:true}).getAttribute('href'),'https://ia-bcm.pages.dev/');
+  const longName='BCM IA | Desarrollo Web y Soluciones Digitales para emprendimientos de Chile';
+  await page.unroute('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog');
+  await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[{...sent,name:longName,instagram:'https://www.instagram.com/negocio.real/',createdAt:'2026-12-31T14:00:00.000Z'}]},headers:{'Access-Control-Allow-Origin':'*'}}));
+  await page.goto(base);await page.reload();
+  const longCard=page.getByRole('link',{name:'Ver vitrina de '+longName});await longCard.waitFor();
+  const longTitle=longCard.locator('strong');assert.equal(await longTitle.textContent(),longName);
+  assert.ok(await longTitle.evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1&&getComputedStyle(el).overflow==='visible'),'Nombre completo visible '+width);
+  assert.equal(await longCard.locator('img[alt^="Foto de perfil de"]').getAttribute('src'),sent.logo);
+  assert.equal(await longCard.locator('img[alt^="Portada de"]').getAttribute('src'),sent.cover);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Sin desbordes con nombre largo '+width);
+  if(width===390)await page.screenshot({path:'evidencias/vitrina-nombre-largo-390.png'});
   assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height,'px OK')
  }
 }finally{await browser.close()}
