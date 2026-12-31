@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
 import { IDENTITY } from '../../config/identity';
+import { PUBLICATIONS_ADMIN } from '../../services/publications';
 import styles from './AppLayout.module.css';
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -131,7 +132,7 @@ export function AppLayout() {
               <div className={styles.footerCol}>
                 <h3>Emprendedores</h3>
                 <Link to="/publicar">Inscribir emprendimiento</Link>
-                <a href="https://github.com/AnymuzzOps/Vitrinea/issues" target="_blank" rel="noopener noreferrer">Gestionar solicitudes</a>
+                <a href={PUBLICATIONS_ADMIN} target="_blank" rel="noopener noreferrer">Gestionar solicitudes</a>
               </div>
             </div>
           </div>

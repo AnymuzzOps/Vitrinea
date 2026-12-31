@@ -1,9 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Camera, MapPin, Plus, Search, Store } from 'lucide-react';
+import { ArrowRight, Plus, Search, Store } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { CATEGORIES, getCategory } from '../config/categories';
-import { REGIONS, getRegionName } from '../config/chile';
+import { REGIONS } from '../config/chile';
 import { countBusinessesByRegion } from '../utils/search';
 import { resolveImageSrc } from '../utils/images';
 import { CategoryIcon } from '../components/ui/CategoryIcon';
@@ -27,29 +27,29 @@ export function HomePage() {
     <section className={styles.exhibition} aria-labelledby="hero">
       <div className={styles.exhibitionHeader}>
         <div className={styles.heroTextBlock}>
-          <span className={styles.edition}><span className={styles.liveDot}/> Edición inaugural · Chile</span>
-          <h1 id="hero" className={styles.heroTitle}>Lo bueno está<br/> <em>cerca de ti.</em></h1>
-          <p className={styles.heroText}>Descubre negocios reales, conoce sus historias y conecta directamente con quienes los hacen posibles.</p>
-          <div className={styles.heroActions}><Link to="/explorar" className="btn btn-primary">Explorar <ArrowRight size={18}/></Link><Link to="/publicar" className="btn btn-secondary">Exponer gratis <Plus size={18}/></Link></div>
+          <span className={styles.edition}>HECHO EN CHILE · EDICIÓN INAUGURAL</span>
+          <h1 id="hero" className={styles.heroTitle}>Lo bueno está <em>cerca de ti.</em></h1>
+          <p className={styles.heroText}>Una vitrina para descubrir y apoyar emprendimientos reales.</p>
         </div>
-        <div className={styles.heroAside}>
-          <span><Store size={22}/> LA VITRINA</span><b>{String(featured.length).padStart(2,'0')}<small> / {SLOTS}</small></b><p>Espacios destacados en esta edición.<br/>Inscripción gratuita de lanzamiento.</p>
+        <Link to="/publicar" className={'btn btn-primary '+styles.heroPublish}>Exponer gratis <Plus size={17}/></Link>
+      </div>
+      <div className={styles.cabinet}>
+        <div className={styles.cabinetCornice}><span>VITRINEA</span><small>EXPOSICIÓN DE EMPRENDIMIENTOS</small><span>{String(featured.length).padStart(2,'0')} / 10</span></div>
+        <div className={styles.exhibitionGrid} aria-label="Diez espacios de exposición">
+          {slots.map((business,i)=>business?
+            <Link className={styles.exhibitCard} to={'/vitrina/'+business.slug} key={business.id} aria-label={'Ver vitrina de '+business.name}>
+              <span className={styles.slotNumber}>{String(i+1).padStart(2,'0')}</span>
+              <div className={styles.exhibitImage}><img src={resolveImageSrc(business.cover)} alt={'Portada de '+business.name} loading="eager" decoding="async" referrerPolicy="no-referrer" onError={e=>{if(!e.currentTarget.src.endsWith('/images/businesses/placeholder.svg'))e.currentTarget.src=resolveImageSrc(FALLBACK_COVER)}}/></div>
+              <div className={styles.exhibitPlaque}><strong>{business.name}</strong><small>{getCategory(business.primaryCategory).shortName}</small></div>
+            </Link>:
+            <Link key={'slot-'+i} to="/publicar" className={styles.openSlot} aria-label={'Postular al espacio '+(i+1)+' gratuito'}>
+              <span className={styles.slotNumber}>{String(i+1).padStart(2,'0')}</span>
+              <div className={styles.slotArt}><span><Plus size={25} strokeWidth={1.4}/></span></div><div className={styles.exhibitPlaque}><strong>Tu vitrina aquí</strong><small>Espacio disponible</small></div>
+            </Link>)}
         </div>
+        <div className={styles.cabinetBase}><Store size={15}/> <span>{SLOTS-featured.length} espacios gratuitos disponibles</span><span className={styles.cabinetLabel}>VITRINA 01</span></div>
       </div>
-      <div className={styles.galleryHeader}><h2>En exposición</h2><span>DESCUBRE · CONECTA · APOYA</span></div>
-      <div className={styles.exhibitionGrid} aria-label="Diez espacios de exposición">
-        {slots.map((business,i)=>business?<article className={styles.exhibitCard} key={business.id}>
-          <Link to={'/vitrina/'+business.slug} className={styles.exhibitImage} aria-label={'Ver vitrina de '+business.name}>
-            <img src={resolveImageSrc(business.cover)} alt={'Portada de '+business.name} loading={i===0?'eager':'lazy'} decoding="async" referrerPolicy="no-referrer" onError={e=>{if(!e.currentTarget.src.endsWith('/images/businesses/placeholder.svg'))e.currentTarget.src=resolveImageSrc(FALLBACK_COVER)}}/>
-            <span className={styles.exhibitNo}>N.º {String(i+1).padStart(2,'0')}</span>
-          </Link>
-          <div className={styles.exhibitContent}><span className={styles.exhibitCategory}>{getCategory(business.primaryCategory).shortName}</span><Link className={styles.exhibitTitle} to={'/vitrina/'+business.slug}>{business.name} <ArrowUpRight size={18}/></Link><p>{business.tagline}</p><span className={styles.exhibitLocation}><MapPin size={13}/>{business.regionId==='online'?'Atención online · Chile':business.commune+', '+getRegionName(business.regionId)}</span>{business.socials.instagram&&<a href={business.socials.instagram} target="_blank" rel="noopener noreferrer" className={styles.instagramLink}><Camera size={15}/> Instagram <ArrowUpRight size={12}/></a>}</div>
-        </article>:<Link key={'slot-'+i} to="/publicar" className={styles.openSlot} aria-label={'Postular al espacio '+(i+1)+' gratuito'}>
-          <span className={styles.slotNumber}>N.º {String(i+1).padStart(2,'0')}</span><div className={styles.slotArt}><span><Plus size={28} strokeWidth={1.5}/></span></div><div><strong>Tu vitrina aquí</strong><small>Espacio disponible</small></div><span className={styles.slotCta}>Postular <ArrowUpRight size={14}/></span>
-        </Link>)}
-      </div>
-      {featured.length===0&&<p className={styles.emptyNote}>Aún no hay vitrinas destacadas. Sé parte de la primera edición.</p>}
-      <div className={styles.galleryFooter}><span>Solo negocios publicados · Sin anuncios de relleno</span><Link className={styles.viewAll} to="/explorar">Ver todos los negocios <ArrowRight size={16}/></Link></div>
+      <div className={styles.galleryFooter}><span>Conecta directamente con cada emprendimiento.</span><Link className={styles.viewAll} to="/explorar">Ver todos <ArrowRight size={16}/></Link></div>
     </section>
     <section className={styles.searchWrap} aria-label="Buscar en Vitrinea">
       <form className={styles.searchBar} onSubmit={handleSearch} role="search"><label htmlFor="home-search" className="sr-only">Buscar emprendimientos</label><input id="home-search" type="search" placeholder="Busca por emprendimiento, oficio o comuna…" value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-primary" type="submit"><Search size={19}/> Buscar</button></form>

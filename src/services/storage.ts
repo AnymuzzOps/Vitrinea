@@ -16,9 +16,8 @@ export function sanitizeState(raw: unknown): AppState | null {
   if (!stored || stored.version !== IDENTITY.stateVersion) return null;
   const state = createInitialState();
   const prefs = object(stored.preferences);
-  const ids = new Set(state.businesses.map(b => b.id));
   const known = (value: unknown): string[] => Array.isArray(value)
-    ? [...new Set(value.filter((id): id is string => typeof id === 'string' && ids.has(id)))] : [];
+    ? [...new Set(value.filter((id): id is string => typeof id === 'string' && /^ig-[a-z0-9._]{1,30}$/.test(id)))] : [];
   const regionValue = prefs?.regionId;
   const regionId = isValidRegion(regionValue) ? regionValue : null;
   state.preferences = {

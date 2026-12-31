@@ -1,6 +1,6 @@
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AppProvider } from '../state/AppContext';
 import { HomePage } from '../pages/HomePage';
 import { createInitialState } from '../data/seed';
@@ -20,17 +20,18 @@ describe('Vitrinea real',()=>{
     expect(cleanInstagram('https://instagram.com/p/xyz/')).toBeNull();
     expect(cleanInstagram('https://example.com/ia.bcm')).toBeNull();
  });
- it('prepara una solicitud real en GitHub sin crear un negocio local',()=>{
+ it('envía la solicitud directamente y muestra comprobante solo tras respuesta del servidor',async()=>{
+    const mock=vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({id:'receipt-123456',status:'pending'}),{status:201}));
     render(<AppProvider><MemoryRouter><PublishPage/></MemoryRouter></AppProvider>);
     fireEvent.change(screen.getByPlaceholderText('@mi.emprendimiento o enlace del perfil'),{target:{value:'@marca.real'}});
     fireEvent.change(screen.getByPlaceholderText('El nombre que ven tus clientes'),{target:{value:'Marca real'}});
     fireEvent.change(screen.getByPlaceholderText('Por ejemplo, diseño web para emprendimientos'),{target:{value:'Tienda online'}});
     fireEvent.change(screen.getByPlaceholderText('Cuenta qué ofreces, cómo trabajas y para quién.'),{target:{value:'Productos para tu casa y tu negocio.'}});
     fireEvent.click(screen.getByLabelText(/Autorizo la publicación/));
-    fireEvent.click(screen.getByRole('button',{name:'Preparar solicitud'}));
-    const link=screen.getByRole('link',{name:/Enviar solicitud en GitHub/});
-    const u=new URL(link.getAttribute('href')!);
-    expect(u.hostname).toBe('github.com');expect(u.pathname).toBe('/AnymuzzOps/Vitrinea/issues/new');
-    expect(u.searchParams.get('body')).toContain('marca.real');
+    fireEvent.click(screen.getByRole('button',{name:'Enviar mi inscripción'}));
+    await waitFor(()=>expect(screen.getByText('¡Inscripción recibida!')).toBeInTheDocument());
+    expect(mock).toHaveBeenCalledWith(expect.stringContaining('/api/submissions'),expect.objectContaining({method:'POST',body:expect.stringContaining('marca.real')}));
+    expect(screen.queryByRole('link',{name:/Enviar solicitud en GitHub/})).not.toBeInTheDocument();
+    mock.mockRestore();
  });
 });

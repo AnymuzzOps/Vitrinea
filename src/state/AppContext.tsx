@@ -10,7 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 import { createId } from '../utils/slug';
-import { createInitialState } from '../data/seed';
+import { createInitialState, catalogueBusiness } from '../data/seed';
+import { fetchCatalog } from '../services/publications';
 import { loadState, saveState } from '../services/storage';
 import type {
   AppState,
@@ -131,6 +132,20 @@ export function AppProvider({ children, initialState }: { children: ReactNode; i
     }
   }, [state, notify]);
 
+  // Shared catalogue, independent from device-local preferences.
+  useEffect(() => {
+    if(initialState || import.meta.env.MODE==='test') return;
+    const controller=new AbortController();
+    fetchCatalog(controller.signal).then(entries=>{
+      for(const entry of entries){
+        const existing=createInitialState().businesses.find(b=>b.id==='ig-'+entry.handle);
+        const record=catalogueBusiness(entry);
+        dispatch({type:'SAVE_BUSINESS',business:{...record,cover:entry.cover||existing?.cover||record.cover,logo:entry.logo||existing?.logo,gallery:entry.gallery?.length?entry.gallery:existing?.gallery||[]}});
+      }
+    }).catch(()=>{ /* static published catalogue remains available during a network outage */ });
+    return ()=>controller.abort();
+  }, [initialState]);
+
   const currentUser = useMemo(
     () => state.users.find((user) => user.id === state.currentUserId) ?? null,
     [state.users, state.currentUserId],
@@ -189,7 +204,7 @@ export function AppProvider({ children, initialState }: { children: ReactNode; i
   );
 
   // Authentication and catalogue writes are mediated by GitHub, not a simulated browser session.
-  const authUnavailable = (): AuthResult => ({ ok: false, error: 'La gestión de publicaciones se realiza desde Publicar vitrina con gestión autenticada en GitHub.' });
+  const authUnavailable = (): AuthResult => ({ ok: false, error: 'Usa Publicar para inscribir tu emprendimiento.' });
   const login = useCallback((_email: string, _password: string): AuthResult => authUnavailable(), []);
   const loginWithGoogle = useCallback((): AuthResult => authUnavailable(), []);
   const loginDemo = useCallback(() => notify('El modo de demostración está deshabilitado.', 'info'), [notify]);
@@ -197,9 +212,9 @@ export function AppProvider({ children, initialState }: { children: ReactNode; i
   const logout = useCallback(() => dispatch({ type: 'LOGOUT' }), []);
   const updateProfile = useCallback((_input: ProfileInput): AuthResult => authUnavailable(), []);
   const saveBusiness = useCallback((_business: Business) => notify('Publica desde el formulario de inscripción.', 'info'), [notify]);
-  const deleteBusiness = useCallback((_id: string) => notify('La gestión del catálogo se realiza en GitHub.', 'info'), [notify]);
-  const saveProduct = useCallback((_product: Product) => notify('La gestión del catálogo se realiza en GitHub.', 'info'), [notify]);
-  const deleteProduct = useCallback((_id: string) => notify('La gestión del catálogo se realiza en GitHub.', 'info'), [notify]);
+  const deleteBusiness = useCallback((_id: string) => notify('La gestión del catálogo corresponde al administrador de Vitrinea.', 'info'), [notify]);
+  const saveProduct = useCallback((_product: Product) => notify('La gestión del catálogo corresponde al administrador de Vitrinea.', 'info'), [notify]);
+  const deleteProduct = useCallback((_id: string) => notify('La gestión del catálogo corresponde al administrador de Vitrinea.', 'info'), [notify]);
   const recordStat = useCallback(
     (businessId: string, kind: StatKind) => dispatch({ type: 'ADD_STAT', businessId, kind }),
     [],

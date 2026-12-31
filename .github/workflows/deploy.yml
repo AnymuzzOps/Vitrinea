@@ -46,6 +46,20 @@ jobs:
       - name: Pruebas de administración de catálogo
         run: node --experimental-strip-types --test scripts/catalog-admin.test.mjs
 
+      - name: Pruebas API y persistencia de publicaciones
+        run: node --test backend/worker.test.mjs
+
+      - name: Comprobar API pública desplegada
+        continue-on-error: true
+        run: |
+          API=https://vitrinea-publicaciones.spunkydrive.chatgpt.site
+          curl -fSs --max-time 20 -H 'Origin: https://anymuzzops.github.io' -D /tmp/api-headers "$API/api/catalog" -o /tmp/catalog.json
+          cat /tmp/api-headers
+          node -e "const x=require('/tmp/catalog.json'); if(!Array.isArray(x.businesses))process.exit(1);console.log('Catálogo API OK')"
+          curl -fSs --max-time 20 -X OPTIONS -H 'Origin: https://anymuzzops.github.io' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' -D /tmp/preflight-headers "$API/api/submissions" -o /dev/null
+          cat /tmp/preflight-headers
+          grep -i 'access-control-allow-origin: https://anymuzzops.github.io' /tmp/preflight-headers
+
       - name: Validar en navegador de escritorio y móvil
         run: |
           npm install --no-save --package-lock=false playwright@1.66.1
@@ -62,7 +76,7 @@ jobs:
         if: always()
         with:
           name: vitrinea-capturas
-          path: .evidencias/
+          path: evidencias/
           if-no-files-found: warn
 
       - name: Subir artefacto de Pages

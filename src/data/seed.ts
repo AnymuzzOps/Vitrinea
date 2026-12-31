@@ -1,11 +1,12 @@
 import { IDENTITY } from '../config/identity';
 import type { AppState, Business, CategoryId } from '../types';
 import catalog from './catalog.json';
+import type { CatalogEntry } from '../services/publications';
 
 export const FALLBACK_COVER = 'images/businesses/placeholder.svg';
 /** El repositorio es la fuente canónica de publicación; no se crea ningún usuario o negocio ficticio. */
-export function createInitialState(): AppState {
-  const businesses: Business[] = catalog.map((entry) => ({
+export function catalogueBusiness(entry:CatalogEntry): Business {
+  return {
     id: 'ig-' + entry.handle, slug: entry.handle, name: entry.name,
     tagline: entry.tagline, description: entry.description,
     primaryCategory: entry.primaryCategory as CategoryId,
@@ -19,7 +20,10 @@ export function createInitialState(): AppState {
     isNew: (Date.now() - Date.parse(entry.createdAt)) < 30 * 86400000,
     featured: entry.featured === true, isDemo: false, createdAt: entry.createdAt,
     stats: { visits: 0, favorites: 0, contacts: 0 },
-  }));
+  };
+}
+export function createInitialState(): AppState {
+  const businesses = catalog.map(catalogueBusiness);
   return {
     version: IDENTITY.stateVersion, users: [], currentUserId: null,
     businesses, products: [], favorites: [], followed: [],

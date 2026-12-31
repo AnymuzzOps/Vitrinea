@@ -6,25 +6,16 @@ Vitrina de emprendimientos de Chile. La edición inaugural contiene diez espacio
 
 ## Publicaciones reales
 
-El catálogo compartido es `src/data/catalog.json`: GitHub Pages distribuye el mismo catálogo para todos los visitantes. El navegador guarda únicamente preferencias y favoritos. La cuenta de demostración, el inicio de sesión de prueba y las publicaciones ficticias ya no se ofrecen en el sitio.
+- [Inscribir emprendimiento](https://anymuzzops.github.io/Vitrinea/#/publicar): completa el perfil público de Instagram, nombre, categoría, ubicación y descripción. Adjunta una imagen de tu galería (se convierte a JPEG y se comprime en el dispositivo) o usa un enlace HTTPS autorizado.
+- Pulsa **Enviar mi inscripción**. No necesitas GitHub, registro de Vitrinea o contraseña de Instagram. El comprobante confirma recepción en la base de datos, no publicación.
+- [Administrar solicitudes](https://vitrinea-publicaciones.spunkydrive.chatgpt.site/admin): el propietario ingresa con su cuenta ChatGPT, revisa el negocio, y aprueba o rechaza. Al aprobar, la ficha pasa al catálogo público sin reconstruir GitHub Pages.
+- Los primeros diez negocios destacados ocupan el escaparate; el resto aparece en Explorar. Los espacios vacíos jamás simulan negocios.
 
-### Registra un emprendimiento
+### Arquitectura
 
-1. Abre [Publicar vitrina](https://anymuzzops.github.io/Vitrinea/#/publicar).
-2. Ingresa el usuario o enlace de un perfil público de Instagram, el nombre, categoría, ubicación/atención online, descripción y, opcionalmente, enlaces HTTPS a una portada propia y sitio web. Confirma que los datos y fotos se pueden publicar.
-3. Pulsa **Preparar solicitud** y **Enviar solicitud en GitHub**. GitHub requiere iniciar sesión; la solicitud contiene únicamente datos comerciales públicos. Revisa y envía el issue.
-4. Las solicitudes abiertas por el propietario `AnymuzzOps` se procesan automáticamente. Otras solicitudes quedan pendientes de aprobación. Para aprobar una ficha externa, el propietario revisa el issue y aplica la etiqueta exacta `publicar-vitrina` (crearla en Issues → Labels si aún no existe).
-5. El flujo `Publicar inscripción autorizada` valida la solicitud, agrega o actualiza una única entrada por usuario Instagram y dispara el despliegue de Pages. Espera que **Deploy a GitHub Pages** termine. Consulta [solicitudes](https://github.com/AnymuzzOps/Vitrinea/issues) y [Actions](https://github.com/AnymuzzOps/Vitrinea/actions) para ver el estado.
+GitHub Pages sirve el cliente React/Vite; el servicio alojado en ChatGPT Sites/Cloudflare contiene una base D1, con solicitudes pendientes y publicadas. `src/data/catalog.json` conserva la ficha inicial de BCM IA como respaldo, y `src/services/publications.ts` consume la API pública de catálogo e inscripción. El servidor valida campos y permisos; las solicitudes sin aprobación no son públicas. La moderación usa identidad de ChatGPT comprobada por el servidor, no un rol del navegador. El código portable del Worker y migraciones se guardan en `backend/`; la configuración de identidad del propietario vive en el despliegue privado, no en este repositorio. No se guardan contraseñas, tokens o imágenes privadas de Instagram. No se requiere ni activa un servicio de pago para los visitantes.
 
-La gestión de publicación es autenticada vía GitHub; no se promete inicio de sesión con Instagram ni extracción automática de fotos de terceros, y no se solicitan contraseñas o tokens. No subir datos privados en el issue. La portada opcional debe ser pública y autorizada; si falta, se usa una ilustración neutra. El catálogo se puede editar directamente en GitHub por el propietario para moderar el orden, retirar un negocio o actualizar datos. No colocar secretos en archivos del repositorio.
-
-## Producción y límites
-
-- Portada estática con diez espacios (hasta diez registros reales destacados), navegación vertical y filtros.
-- Favoritos y preferencias locales. Sin métricas globales inventadas.
-- Publicación persistente en el repositorio vía flujo de GitHub Actions autorizado por el propietario. No hay backend de usuarios, pagos, autenticación OAuth de Instagram o subida a almacenamiento remoto general en esta fase. La apertura de una solicitud no equivale a su aprobación.
-- Publicación gratuita. El futuro sistema de patrocinio/pago requiere implementar cobro y administración de campañas; no se cobra ni activa un servicio de pago.
-- Los datos ficticios antiguos viven únicamente como fixtures de las pruebas de búsqueda y reducer, no se cargan en el catálogo público.
+La publicación por issues de GitHub queda como mecanismo técnico legado y no aparece en la interfaz. No hay pagos, importación automática de Instagram, ni autenticación OAuth de Instagram. Los favoritos y preferencias son locales; las fichas son compartidas. La moderación inicial debe revisar propiedad del perfil y autorización de fotos. El servicio limita solicitudes por día y por perfil pendiente.
 
 ## Desarrollo y pruebas
 
@@ -33,6 +24,7 @@ npm ci
 npm run dev
 npm run check
 node --experimental-strip-types --test scripts/catalog-admin.test.mjs
+node --test backend/worker.test.mjs
 ```
 
 El workflow de Pages ejecuta typecheck, unitarias, compilación y prueba en Chrome a 320, 390, 768 y 1440 px sobre la subruta de publicación. El despliegue se verifica con una consulta al sitio público.
