@@ -20,7 +20,7 @@ try{
   assert.match(await page.locator('#hero').evaluate(el=>getComputedStyle(el).fontFamily),/Alegreya/);
   assert.match(await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily),/Atkinson Hyperlegible Next/);
   assert.equal(await page.getByRole('button',{name:'Buscar',exact:true}).evaluate(el=>getComputedStyle(el).boxShadow),'none');
-  assert.equal(await page.getByRole('heading',{name:'¿Qué ocurre después de inscribirte?'}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'Tu negocio merece una vitrina.'}).count(),1);
   const freeCta=page.getByRole('link',{name:'Publica gratis',exact:true});assert.equal(await freeCta.getAttribute('href'),'#/publicar');assert.ok(await freeCta.isVisible());const ctaBounds=await freeCta.boundingBox();assert.ok(ctaBounds.y+ctaBounds.height<=height-50);
   const brand=page.getByRole('link',{name:'Vitrinea — Inicio'});assert.equal(await brand.count(),1);const mark=await brand.locator('span').first().evaluate(el=>getComputedStyle(el).backgroundImage);assert.match(mark,/vitrinea-brand/);
   const gallery=page.locator('[aria-label="Diez espacios de exposición"]');
@@ -32,6 +32,34 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Home overflow '+width);
   const bounds=await gallery.boundingBox();assert.ok(bounds.y+bounds.height <= height-50,'10 espacios no caben en hero '+width+': '+JSON.stringify(bounds));
   await page.screenshot({path:'evidencias/home-'+width+'.png',fullPage:false});
+  assert.equal(await page.locator('#home-rubros > a').count(),8);
+  assert.equal(await page.getByRole('heading',{name:'Explora Chile por región'}).count(),1);
+  for(const zone of ['Norte','Centro','Centro sur','Sur y austral'])assert.equal(await page.getByRole('heading',{name:zone,exact:true}).count(),1);
+  assert.equal(await page.getByRole('link',{name:'Arica y Parinacota',exact:true}).getAttribute('href'),'#/explorar?region=arica-y-parinacota');
+  assert.equal(await page.getByRole('link',{name:'Los Lagos',exact:true}).getAttribute('href'),'#/explorar?region=los-lagos');
+  if(width===390||width===1440){
+   await page.getByRole('button',{name:'Ver todas las categorías'}).click();
+   assert.equal(await page.locator('#home-rubros > a').count(),18);
+   await page.getByRole('button',{name:'Mostrar menos categorías'}).click();
+   if(width===1440){
+    await page.getByRole('navigation',{name:'Navegación principal'}).getByRole('link',{name:'Regiones',exact:true}).click();
+    await page.waitForFunction(()=>location.hash.includes('seccion=regiones')&&document.getElementById('home-regiones').getBoundingClientRect().top>=0&&document.getElementById('home-regiones').getBoundingClientRect().top<innerHeight/2);
+    await page.screenshot({path:'evidencias/regiones-1440.png'});
+   }
+   await page.getByRole('link',{name:'Arica y Parinacota',exact:true}).click();
+   await page.getByRole('heading',{name:'Descubre emprendimientos de Chile'}).waitFor();
+   assert.equal(await page.locator('#filter-region').inputValue(),'arica-y-parinacota');
+   await page.goto(base);
+   await page.getByLabel('Buscar emprendimientos',{exact:true}).fill('diseño');
+   await page.getByLabel('Comuna o región',{exact:true}).selectOption('metropolitana|Ñuñoa');
+   await page.getByRole('button',{name:'Buscar',exact:true}).click();
+   await page.getByRole('heading',{name:'Descubre emprendimientos de Chile'}).waitFor();
+   assert.equal(await page.locator('#explore-search').inputValue(),'diseño');
+   assert.equal(await page.locator('#filter-region').inputValue(),'metropolitana');
+   assert.equal(await page.locator('#filter-comuna').inputValue(),'Ñuñoa');
+   await page.goto(base);
+   await page.getByRole('heading',{name:/Lo bueno está/}).waitFor();
+  }
   assert.match(await page.locator('meta[name=viewport]').getAttribute('content'),/user-scalable=no/);
   if(width<768){assert.equal(await page.evaluate(()=>{const event=new Event('gesturestart',{cancelable:true});document.dispatchEvent(event);return event.defaultPrevented}),true);const nav=page.getByRole('navigation',{name:'Navegación móvil'});assert.equal(await nav.isVisible(),true);}
   let feedback;await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/feedback',r=>{feedback=r.request().postDataJSON();return r.fulfill({status:201,json:{status:'received'},headers:{'Access-Control-Allow-Origin':'*'}})});

@@ -90,10 +90,9 @@ export function ExplorePage() {
     <div className={`container ${styles.page}`}>
       <header className={styles.head}>
         
-        <h1 className={styles.title}>Explora lo que se hace cerca de ti</h1>
+        <h1 className={styles.title}>Descubre emprendimientos de Chile</h1>
         <p className={styles.subtitle}>
-          Busca entre emprendimientos, productos y servicios de las 16 regiones. Filtra por comuna, rubro,
-          presupuesto o tipo de entrega.
+          Encuentra negocios, productos y servicios. Elige una región, comuna o rubro y ajusta los filtros a lo que buscas.
         </p>
       </header>
 
@@ -107,7 +106,7 @@ export function ExplorePage() {
             id="explore-search"
             type="search"
             className="input"
-            placeholder="Busca por nombre, producto, oficio o comuna…"
+            placeholder="Busca un negocio, producto o servicio"
             value={filters.q}
             onChange={(event) => update({ q: event.target.value })}
           />

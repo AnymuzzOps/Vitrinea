@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
+  ArrowRight,
   CircleAlert,
   CircleCheck,
   Compass,
@@ -27,6 +28,8 @@ function bottomClass({ isActive }: { isActive: boolean }) {
 
 export function AppLayout() {
   const { state, theme, toggleTheme, toasts, dismissToast } = useApp();
+  const location = useLocation();
+  const regionsActive = location.pathname==='/' && new URLSearchParams(location.search).get('seccion')==='regiones';
   const [viewportObscured,setViewportObscured]=useState(false);
   useEffect(()=>{
     const vv=window.visualViewport;
@@ -72,18 +75,15 @@ export function AppLayout() {
           </Link>
 
           <nav className={styles.nav} aria-label="Navegación principal">
-            <NavLink to="/" end className={navClass}>
-              <Home size={17} aria-hidden="true" />
+            <NavLink to="/" end className={regionsActive ? styles.navLink : navClass}>
               Inicio
             </NavLink>
             <NavLink to="/explorar" className={navClass}>
-              <Compass size={17} aria-hidden="true" />
               Explorar
             </NavLink>
-            <NavLink to="/publicar" className={navClass}>
-              <LayoutDashboard size={17} aria-hidden="true" />
-              Publicar
-            </NavLink>
+            <Link to="/?seccion=regiones" aria-current={regionsActive?'location':undefined} className={regionsActive?`${styles.navLink} ${styles.navActive}`:styles.navLink}>
+              Regiones
+            </Link>
           </nav>
 
           <div className={styles.actions}>
@@ -111,7 +111,7 @@ export function AppLayout() {
               )}
             </Link>
 
-            <Link to="/publicar" className="btn btn-primary btn-sm">Publicar</Link>
+            <Link to="/publicar" className={`btn btn-primary btn-sm ${styles.publishCta}`}><span className={styles.publishShort}>Publicar</span><span className={styles.publishLong}>Publicar gratis</span><ArrowRight size={16} aria-hidden="true"/></Link>
           </div>
         </div>
       </header>
@@ -128,24 +128,25 @@ export function AppLayout() {
                 <span className={styles.logoMark} aria-hidden="true"/>
                 <span className={styles.logoWord} aria-hidden="true"/>
               </Link>
-              <p>{IDENTITY.description}</p>
+              <p>El directorio de emprendimientos chilenos. Descubre productos, servicios y negocios de todo Chile.</p>
             </div>
             <div className={styles.footerCols}>
               <div className={styles.footerCol}>
                 <h3>Explorar</h3>
-                <Link to="/explorar">Todos los emprendimientos</Link>
+                <Link to="/explorar">Explorar directorio</Link>
+                <Link to="/?seccion=regiones">Regiones de Chile</Link>
                 
                 <Link to="/explorar?nuevos=1">Recién llegados</Link>
                 <Link to="/favoritos">Mis favoritos</Link>
               </div>
               <div className={styles.footerCol}>
                 <h3>Emprendedores</h3>
-                <Link to="/publicar">Inscribir emprendimiento</Link>
+                <Link to="/publicar">Publicar mi vitrina</Link>
               </div>
             </div>
           </div>
           <p className={styles.footerNote}>
-            {IDENTITY.demoNotice} {IDENTITY.slogan}.
+            {IDENTITY.demoNotice}
           </p>
           <a href={PUBLICATIONS_ADMIN} className={styles.footerAdmin} target="_blank" rel="noopener noreferrer">Administración</a>
         </div>

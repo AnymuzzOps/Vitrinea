@@ -279,3 +279,22 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Misma estructura editorial y paleta del directorio de inicio. */
+.page{gap:24px;padding-top:clamp(26px,4vw,48px);padding-bottom:clamp(30px,4vw,56px)}
+.head{gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.title{font-size:clamp(2.1rem,4.8vw,3.4rem);line-height:1.08}
+.subtitle{max-width:70ch;font-size:1rem}
+.searchBox input{min-height:54px;border-radius:10px;border-color:var(--line);background:var(--surface)}
+.searchBox svg{color:var(--brand-ink)}
+.filters{border-radius:12px;box-shadow:none;border-color:var(--line);padding:20px}
+.filtersHead{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.filtersHead h2{font-size:1.35rem;color:var(--ink)}
+.filterLabel{font-size:.9rem;color:var(--ink)}
+.filterGroup :global(.select),.filterGroup :global(.input){border-color:var(--line)}
+.resultsBar{border-bottom:1px solid var(--line);padding-bottom:12px}
+.resultsCount{font-size:1rem}
+.catChips :global(.chip){border-radius:8px}
+.empty{border-style:solid;border-radius:12px;background:var(--surface)}
+.empty h3{font-size:1.65rem}
+@media(max-width:480px){.searchBox{min-width:0}.page{gap:18px}.searchRow{flex-wrap:nowrap}.filterToggle{padding-inline:10px;flex:none}.productGrid{gap:8px}.filters{padding:15px}}
