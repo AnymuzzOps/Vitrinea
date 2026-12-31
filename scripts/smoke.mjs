@@ -15,6 +15,7 @@ try{
   let sent; await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/submissions',r=>{sent=r.request().postDataJSON();return r.fulfill({status:201,json:{id:'local-smoke-receipt',status:'pending'},headers:{'Access-Control-Allow-Origin':'*'}})});
   await page.goto(base);
   await page.getByRole('heading',{name:/Lo bueno está/}).waitFor();
+  const brand=page.getByRole('link',{name:'Vitrinea — Inicio'});assert.equal(await brand.count(),1);const mark=await brand.locator('span').first().evaluate(el=>getComputedStyle(el).backgroundImage);assert.match(mark,/vitrinea-brand/);
   const gallery=page.locator('[aria-label="Diez espacios de exposición"]');
   assert.equal(await gallery.locator(':scope > *').count(),10);
   assert.equal(await gallery.getByText('BCM IA',{exact:true}).count(),1);

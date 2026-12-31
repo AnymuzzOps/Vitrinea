@@ -67,10 +67,8 @@ export function AppLayout() {
       <header className={styles.header}>
         <div className={`container ${styles.headerInner}`}>
           <Link to="/" className={styles.logo} aria-label={`${IDENTITY.name} — Inicio`}>
-            <span className={styles.logoMark} aria-hidden="true">
-              V
-            </span>
-            {IDENTITY.name}
+            <span className={styles.logoMark} aria-hidden="true"/>
+            <span className={styles.logoWord} aria-hidden="true"/>
           </Link>
 
           <nav className={styles.nav} aria-label="Navegación principal">
@@ -126,11 +124,9 @@ export function AppLayout() {
         <div className="container">
           <div className={styles.footerGrid}>
             <div className={styles.footerBrand}>
-              <Link to="/" className={styles.logo}>
-                <span className={styles.logoMark} aria-hidden="true">
-                  V
-                </span>
-                {IDENTITY.name}
+              <Link to="/" className={styles.logo} aria-label={IDENTITY.name}>
+                <span className={styles.logoMark} aria-hidden="true"/>
+                <span className={styles.logoWord} aria-hidden="true"/>
               </Link>
               <p>{IDENTITY.description}</p>
             </div>
