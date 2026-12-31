@@ -591,17 +591,19 @@
 
 /* Directorio editorial: contraste y líneas de exposición, sin reflejos ficticios. */
 .exhibition .heroTitle{letter-spacing:-.01em;line-height:1.08}
-.cabinet{background:var(--surface-2);border:1px solid var(--line-strong);box-shadow:none}
-.cabinetCornice,.cabinetBase{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.cabinet{background:var(--teal-solid);border:1px solid var(--teal-solid);box-shadow:none}
+.cabinetCornice,.cabinetBase{background:var(--teal-solid);color:#fff;border-color:var(--teal-solid)}
 .cabinetCornice>span:first-child{letter-spacing:0}
-.cabinetCornice>span:last-child,.cabinetLink{color:var(--ink-2)}
-.exhibitionGrid{gap:1px;background:var(--line);border:1px solid var(--line);box-shadow:none}
+.cabinetCornice>span:last-child,.cabinetLink{color:#fff}
+.exhibitionGrid{gap:1px;background:var(--teal-solid);border:1px solid var(--teal-solid);box-shadow:none}
 .exhibitionGrid::before,.exhibitionGrid::after,.openSlot::after,.slotArt::before{content:none}
-.exhibitCard,.openSlot{border-bottom:3px solid var(--line);border-image:none}
-.openSlot,.openSlot:nth-child(odd){background:var(--surface);box-shadow:none;color:var(--ink-2)}
-.openSlot:hover{background:var(--surface-2)}
-.slotArt>span{background:transparent;border:1px solid var(--line-strong);border-radius:8px;box-shadow:none;color:var(--ink-2)}
-.openSlot .slotNumber,.openSlot .exhibitPlaque small{color:var(--ink-3)}
+.exhibitCard,.openSlot{border-bottom:3px solid var(--teal-solid);border-image:none}
+.openSlot,.openSlot:nth-child(odd){background:color-mix(in srgb,var(--teal-soft) 88%,var(--surface));box-shadow:none;color:var(--teal-ink);--slot-accent:var(--teal-solid);--slot-fg:#fff}
+.openSlot:nth-child(3n){background:color-mix(in srgb,var(--sun) 29%,var(--surface));--slot-accent:var(--sun);--slot-fg:#3d2a00}
+.openSlot:nth-child(3n + 1){background:color-mix(in srgb,var(--brand-solid) 22%,var(--surface));--slot-accent:var(--brand-solid);--slot-fg:var(--on-brand)}
+.openSlot:hover{background:color-mix(in srgb,var(--slot-accent) 36%,var(--surface))}
+.slotArt>span{background:var(--slot-accent);border:1px solid var(--slot-accent);border-radius:8px;box-shadow:none;color:var(--slot-fg)}
+.openSlot .slotNumber,.openSlot .exhibitPlaque small{color:var(--ink-2);font-weight:650}
 .exhibitCard .exhibitProfile{box-shadow:none}
 .exhibitBackdrop::after{background:linear-gradient(180deg,#10141014 0%,#10141045 40%,#101410e8 100%)}
 .workProof{display:none}
@@ -614,13 +616,16 @@
 }
 @media(max-width:767px){.exhibitBackdrop::after{background:linear-gradient(90deg,#10141038 0%,#1014109c 35%,#101410ed 100%)}}
 .sectionTitle{margin-top:0}
-.categoryCard{border-radius:0;border:0;border-bottom:1px solid var(--line);background:transparent;box-shadow:none}
-.categoryCard:hover{transform:none;box-shadow:none;background:var(--surface-2)}
-.categoryIcon{background:none;color:var(--teal-ink);border-radius:0}
+.categoryCard{border-radius:10px;border:1px solid var(--line);background:var(--surface);box-shadow:none}
+.categoryCard:hover{transform:none;box-shadow:none;border-color:var(--brand-solid);background:var(--surface-2)}
+.categoryIcon{border-radius:8px}
+@media(min-width:900px){.categoryCard{gap:10px;padding:12px 10px}}
 .regionGrid{row-gap:0}
 .regionCard{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
 .regionCard:hover{border-color:var(--line-strong);background:var(--surface-2)}
-.regionCode{border:0;border-radius:0;background:transparent;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.regionCode{border:0;border-radius:0;background:transparent;color:var(--teal-ink);font-variant-numeric:tabular-nums}
+.regionCard:first-child{background:var(--teal-soft);border-bottom-color:var(--teal-solid)}
+.regionCard:first-child .regionCount{color:var(--teal-ink)}
 .ctaBand{background:transparent;color:var(--ink);border-radius:0;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line);padding:24px 0}
 .ctaBand p{color:var(--ink-2);opacity:1}
-.feedbackIcon{background:transparent;border:1px solid var(--line-strong);color:var(--ink)}
+.feedbackIcon{background:var(--brand-soft);border:1px solid var(--brand-solid);color:var(--brand-ink)}
