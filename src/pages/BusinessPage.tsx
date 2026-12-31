@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Check,
   Clock,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  X,
   ExternalLink,
   Globe,
   Heart,
@@ -27,6 +31,9 @@ export function BusinessPage() {
   const { slug } = useParams<{ slug: string }>();
   const { state, isFavorite, toggleFavorite, isFollowed, toggleFollow, recordStat, notify } = useApp();
   const visitedRef = useRef<string | null>(null);
+  const [selectedPhoto,setSelectedPhoto]=useState<number|null>(null);
+  const photoTrigger=useRef<HTMLElement|null>(null);
+  useEffect(()=>setSelectedPhoto(null),[slug]);
 
   const business = useMemo(() => state.businesses.find((item) => item.slug === slug), [state.businesses, slug]);
 
@@ -63,6 +70,9 @@ export function BusinessPage() {
   const brandText = getContrastText(business.brandColor);
   const waUrl = buildWhatsAppUrl(business.whatsapp, buildBusinessInquiryMessage(business.name));
   const gallery = business.gallery.filter((src) => src && src !== business.cover).slice(0, 6);
+  const photos=[business.cover,...gallery];
+  function openPhoto(index:number,trigger:HTMLElement){photoTrigger.current=trigger;setSelectedPhoto(index);}
+  function closePhoto(){setSelectedPhoto(null);requestAnimationFrame(()=>photoTrigger.current?.focus({preventScroll:true}));}
   const templateClass =
     business.template === 'vibrante'
       ? styles.heroVibrante
@@ -105,7 +115,7 @@ export function BusinessPage() {
         style={{ '--biz': business.brandColor, '--biz-on': brandText } as CSSProperties}
       >
         <header className={`${styles.hero} ${templateClass}`}>
-          <div className={styles.cover}>
+          <button type="button" className={styles.cover} aria-label={'Ampliar portada de '+business.name} onClick={e=>openPhoto(0,e.currentTarget)}>
             <img
               src={resolveImageSrc(business.cover)}
               referrerPolicy="no-referrer"
@@ -115,7 +125,8 @@ export function BusinessPage() {
               width={1200}
               height={675}
             />
-          </div>
+            <span className={styles.expandIcon} aria-hidden="true"><Maximize2 size={18}/></span>
+          </button>
           <div className={styles.heroBody}>
             <div className={styles.titleRow}>
               <div className={styles.logo} aria-hidden="true">
@@ -151,19 +162,20 @@ export function BusinessPage() {
             </div>
 
             <div className={styles.actions}>
+              {business.socials.website&&<a href={business.socials.website} target="_blank" rel="noopener noreferrer" className={'btn btn-primary '+styles.websiteCta} onClick={()=>recordStat(business.id,'contacts')}><Globe size={19} aria-hidden="true"/> Visitar sitio web <ExternalLink size={15} aria-hidden="true"/></a>}
               {waUrl ? (
                 <a
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-primary"
+                  className={business.socials.website?'btn btn-secondary':'btn btn-primary'}
                   onClick={() => recordStat(business.id, 'contacts')}
                 >
                   <MessageCircle size={18} aria-hidden="true" />
                   Contactar por WhatsApp
                 </a>
               ) : business.socials.instagram ? (
-                <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-primary" onClick={()=>recordStat(business.id,'contacts')}>
+                <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer" className={business.socials.website?'btn btn-secondary':'btn btn-primary'} onClick={()=>recordStat(business.id,'contacts')}>
                   <MessageCircle size={18} aria-hidden="true"/> Contactar por Instagram
                 </a>
               ) : null}
@@ -235,7 +247,7 @@ export function BusinessPage() {
                 <h2 id="biz-galeria">Galería</h2>
                 <div className={styles.gallery}>
                   {gallery.map((src, index) => (
-                    <div key={`${src}-${index}`} className={styles.galleryItem}>
+                    <button type="button" key={`${src}-${index}`} className={styles.galleryItem} aria-label={`Ampliar fotografía ${index+1} de ${business.name}`} onClick={e=>openPhoto(index+1,e.currentTarget)}>
                       <img
                         src={resolveImageSrc(src)}
                         alt={`Fotografía ${index + 1} de ${business.name}`}
@@ -243,8 +255,11 @@ export function BusinessPage() {
                         decoding="async"
                         width={480}
                         height={360}
+                        referrerPolicy="no-referrer"
+                        onError={e=>{if(!e.currentTarget.src.endsWith("/images/businesses/placeholder.svg"))e.currentTarget.src=resolveImageSrc("images/businesses/placeholder.svg")}}
                       />
-                    </div>
+                      <span className={styles.expandIcon} aria-hidden="true"><Maximize2 size={16}/></span>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -337,6 +352,31 @@ export function BusinessPage() {
           </aside>
         </div>
       </article>
+      {selectedPhoto!==null&&<GalleryViewer photos={photos} initialIndex={selectedPhoto} name={business.name} onClose={closePhoto}/>}
     </div>
   );
+}
+
+/** Native modal: focus is trapped, Escape closes, and the browser puts it above sticky navigation. */
+function GalleryViewer({photos,initialIndex,name,onClose}:{photos:string[];initialIndex:number;name:string;onClose:()=>void}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ const [index,setIndex]=useState(initialIndex);
+ const start=useRef<number|null>(null);
+ const current=Math.min(index,photos.length-1);
+ const change=(delta:number)=>setIndex(i=>(i+delta+photos.length)%photos.length);
+ useEffect(()=>{
+  const el=dialog.current;if(!el)return;
+  if(!el.open)el.showModal();
+  document.body.classList.add('modal-open');
+  return ()=>document.body.classList.remove('modal-open');
+ },[]);
+ return <dialog ref={dialog} className={styles.galleryDialog} aria-label={`Galería de ${name}`} onClose={onClose} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}} onKeyDown={e=>{if(e.key==='ArrowLeft'){e.preventDefault();change(-1)}else if(e.key==='ArrowRight'){e.preventDefault();change(1)}}}>
+  <div className={styles.viewerPanel}>
+   <div className={styles.viewerTop}><span>{name} · {current+1} / {photos.length}</span><button type="button" className={styles.viewerButton} aria-label="Cerrar galería" onClick={()=>dialog.current?.close()} autoFocus><X size={24}/></button></div>
+   <div className={styles.viewerImage} onTouchStart={e=>{start.current=e.touches[0]?.clientX??null}} onTouchEnd={e=>{const x=e.changedTouches[0]?.clientX;if(start.current!==null&&x!==undefined&&Math.abs(x-start.current)>45)change(x<start.current?1:-1);start.current=null}}>
+    <img key={photos[current]} src={resolveImageSrc(photos[current])} alt={current===0?`Portada de ${name}`:`Fotografía ${current} de ${name}`} referrerPolicy="no-referrer" onError={e=>{if(!e.currentTarget.src.endsWith('/images/businesses/placeholder.svg'))e.currentTarget.src=resolveImageSrc('images/businesses/placeholder.svg')}}/>
+   </div>
+   {photos.length>1&&<div className={styles.viewerControls}><button type="button" className={styles.viewerButton} aria-label="Fotografía anterior" onClick={()=>change(-1)}><ChevronLeft size={24}/></button><span aria-live="polite">{current+1} de {photos.length}</span><button type="button" className={styles.viewerButton} aria-label="Fotografía siguiente" onClick={()=>change(1)}><ChevronRight size={24}/></button></div>}
+  </div>
+ </dialog>
 }

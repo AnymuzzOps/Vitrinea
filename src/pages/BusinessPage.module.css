@@ -346,3 +346,24 @@
     top: calc(var(--header-height) + 16px);
   }
 }
+
+.websiteCta{font-weight:800;min-width:0;white-space:normal}
+.websiteCta svg{flex:none}
+.cover,.galleryItem{display:block;position:relative;width:100%;min-width:0;cursor:zoom-in;text-align:left}
+.galleryItem:hover img{filter:brightness(.94)}
+.expandIcon{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:white;background:#171e1cbb;box-shadow:0 2px 6px #0003;pointer-events:none}
+.galleryDialog{margin:auto;border:none;border-radius:18px;padding:0;background:#18221e;color:#f5f7f4;width:min(920px,calc(100% - 28px));max-width:calc(100% - 28px);max-height:calc(100dvh - 28px);overflow:auto;box-shadow:0 20px 65px #0007}
+.galleryDialog::backdrop{background:#111814df;backdrop-filter:blur(5px)}
+.viewerPanel{padding:12px;display:grid;gap:10px;min-width:0}
+.viewerTop,.viewerControls{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#f1f3f1;font-size:.88rem;font-weight:700}
+.viewerTop>span{overflow-wrap:anywhere}
+.viewerButton{flex:none;border-radius:10px;width:44px;height:44px;display:grid;place-items:center;background:#ffffff18;color:white}
+.viewerButton:hover{background:#ffffff30}
+.viewerImage{display:grid;place-items:center;width:100%;min-width:0;background:#0c1310;border-radius:10px;overflow:hidden;touch-action:pan-y}
+.viewerImage img{width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 180px);object-fit:contain;min-height:0}
+@media(max-width:639px){
+ .websiteCta{width:100%;justify-content:center;min-height:46px}
+ .galleryDialog{width:calc(100% - 16px);max-width:calc(100% - 16px);border-radius:12px}
+ .viewerPanel{padding:8px}
+ .viewerImage img{max-height:calc(100dvh - 155px)}
+}

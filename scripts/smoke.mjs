@@ -31,6 +31,18 @@ try{
   await gallery.getByRole('link',{name:'Ver vitrina de BCM IA'}).click();
   await page.getByRole('heading',{name:'BCM IA',exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Contactar por Instagram'}).getAttribute('href'),'https://www.instagram.com/ia.bcm/');
+  const website=page.getByRole('link',{name:'Visitar sitio web',exact:true});assert.equal(await website.getAttribute('href'),'https://ia-bcm.pages.dev/');assert.equal(await website.getAttribute('target'),'_blank');
+  await page.getByRole('button',{name:'Ampliar fotografía 1 de BCM IA'}).click();
+  const dialog=page.getByRole('dialog',{name:'Galería de BCM IA'});await dialog.waitFor();
+  assert.equal(await dialog.getByRole('img',{name:'Fotografía 1 de BCM IA'}).count(),1);
+  await dialog.getByRole('button',{name:'Fotografía siguiente'}).click();
+  await dialog.getByRole('img',{name:'Fotografía 2 de BCM IA'}).waitFor();
+  if(width===390)await page.screenshot({path:'evidencias/galeria-390.png'});
+  await dialog.getByRole('button',{name:'Cerrar galería'}).click();await dialog.waitFor({state:'hidden'});
+  await page.getByRole('button',{name:'Ampliar portada de BCM IA'}).click();await dialog.waitFor();
+  await dialog.getByRole('img',{name:'Portada de BCM IA'}).waitFor();
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Vitrina overflow '+width);
   await page.goto(base+'#/publicar');
   await page.getByPlaceholder('@mi.emprendimiento o enlace del perfil').fill('@negocio.real');
@@ -57,6 +69,7 @@ try{
   await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[{...sent,instagram:'https://www.instagram.com/negocio.real/',createdAt:'2026-12-31T14:00:00.000Z'}]},headers:{'Access-Control-Allow-Origin':'*'}}));
   await page.goto(base+'#/vitrina/negocio.real');await page.reload();await page.getByRole('heading',{name:'Negocio real',exact:true}).waitFor();
   await page.getByText('Lunes a viernes: 09:00 a 18:00',{exact:true}).waitFor();await page.getByText('Despacho a domicilio',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'Visitar sitio web',exact:true}).getAttribute('href'),'https://ia-bcm.pages.dev/');
   assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height,'px OK')
  }
 }finally{await browser.close()}
