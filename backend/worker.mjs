@@ -91,7 +91,9 @@ async function admin(req,env) {
   await env.DB.batch([env.DB.prepare('DELETE FROM admin_tokens WHERE expires_at<=?').bind(Date.now()),env.DB.prepare('INSERT INTO admin_tokens(token,user_id,expires_at) VALUES(?,?,?)').bind(csrf,req.headers.get('oai-authenticated-user-id'),Date.now()+30*60*1000)]);
  }
  const rows=results.map(row=>{const b=JSON.parse(row.payload);return '<article><h2>'+esc(b.name)+'</h2><p><a href="'+esc(b.instagram)+'" rel="noreferrer" target="_blank">@'+esc(b.handle)+'</a> · '+esc(b.commune)+'</p><p><b>'+esc(b.tagline)+'</b></p><p>'+esc(b.description)+'</p>'+(b.website?'<p><a href="'+esc(b.website)+'" rel="noreferrer" target="_blank">Ver sitio web</a></p>':'')+(b.hours?.length?'<p><b>Horarios:</b> '+b.hours.map(esc).join(' · ')+'</p>':'')+((b.deliveryStatus&&b.deliveryStatus!=='unspecified')?'<p><b>Atención y entrega:</b> '+esc(({digital:'Servicio online',not_offered:'No realiza entregas',physical:(b.delivery||[]).map(m=>({retiro:'Retiro en tienda',domicilio:'Despacho a domicilio',envio:'Envío a regiones'}[m])).join(', ')})[b.deliveryStatus]||'')+(b.deliveryDetails?' · '+esc(b.deliveryDetails):'')+'</p>':'')+(b.cover?'<p><img src="'+esc(b.cover)+'" alt="Portada solicitada" referrerpolicy="no-referrer"></p>':'')+'<small>'+(b.featured?'Solicita espacio destacado · ':'')+esc(row.created_at.slice(0,10))+'</small><form method="post" action="/admin"><input type="hidden" name="id" value="'+esc(row.id)+'"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><button name="decision" value="published">Aprobar y publicar</button><button name="decision" value="rejected">Rechazar</button></form></article>'}).join('');
- return html('<h1>Solicitudes de Vitrinea</h1><p>Revisa el perfil y la foto antes de publicar. Los datos aprobados aparecen en el directorio público.</p><p><a href="'+FRONTEND_URL+'">Volver a Vitrinea</a> · <a href="/signout-with-chatgpt?return_to=%2Fadmin">Cerrar sesión</a></p>'+(rows||'<article>No tienes solicitudes pendientes.</article>'));
+ const {results:feedback}=await env.DB.prepare("SELECT comment,created_at FROM feedback ORDER BY created_at DESC LIMIT 100").all();
+ const comments=feedback.map(row=>'<article><small>'+esc(row.created_at.slice(0,10))+'</small><p style="white-space:pre-wrap">'+esc(row.comment)+'</p></article>').join('');
+ return html('<h1>Solicitudes de Vitrinea</h1><p>Revisa el perfil y la foto antes de publicar. Los datos aprobados aparecen en el directorio público.</p><p><a href="'+FRONTEND_URL+'">Volver a Vitrinea</a> · <a href="/signout-with-chatgpt?return_to=%2Fadmin">Cerrar sesión</a></p>'+(rows||'<article>No tienes solicitudes pendientes.</article>')+'<h2>Comentarios y sugerencias</h2><p>Mensajes enviados desde Vitrinea. Solo tú puedes verlos.</p>'+(comments||'<article>No tienes comentarios todavía.</article>'));
 }
 export default {async fetch(req,env) {
  const u=new URL(req.url);
@@ -101,6 +103,16 @@ export default {async fetch(req,env) {
   if(u.pathname==='/api/catalog'&&req.method==='GET'){
    const {results}=await env.DB.prepare("SELECT id,payload,created_at FROM submissions WHERE status='published' ORDER BY created_at LIMIT 1000").all();
    return json(req,{businesses:results.map(r=>({...JSON.parse(r.payload),createdAt:r.created_at}))});
+  }
+  if(u.pathname==='/api/feedback'&&req.method==='POST'){
+   if(req.headers.get('Origin')!==FRONTEND)return json(req,{error:'Origen no autorizado.'},403);
+   if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json(req,{error:'Formato inválido.'},415);
+   let comment;try{const p=await readLimited(req);if(!p||typeof p!=='object'||p.honeypot)throw Error('Comentario inválido.');comment=string(p.comment,'comentario',5,1000);}catch(e){return json(req,{error:e.message},400);}
+   const now=new Date(),id=crypto.randomUUID();
+   const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE created_at>=?").bind(now.toISOString().slice(0,10)).first();
+   if(count.n>=100)return json(req,{error:'Límite diario alcanzado. Intenta mañana.'},429);
+   await env.DB.prepare("INSERT INTO feedback(id,comment,created_at) VALUES(?,?,?)").bind(id,comment,now.toISOString()).run();
+   return json(req,{id,status:'received'},201);
   }
   if(u.pathname==='/api/submissions'&&req.method==='POST'){
    if(req.headers.get('Origin')!==FRONTEND)return json(req,{error:'Origen no autorizado.'},403);

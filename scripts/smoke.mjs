@@ -8,7 +8,7 @@ const base=process.argv[2]||'http://127.0.0.1:4173/Vitrinea/';
 await mkdir('evidencias',{recursive:true});
 try{
  for(const [width,height] of [[320,568],[390,844],[430,932],[768,960],[1440,960]]){
-  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',isMobile:width<768,hasTouch:width<768});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('vitrinea:production:v1',JSON.stringify({version:1,businesses:[{id:'ficticio'}],users:[{id:'ficticio'}],favorites:['ficticio'],preferences:{theme:'light',interests:[]}})));
   await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[]},headers:{'Access-Control-Allow-Origin':'*'}}));
@@ -23,6 +23,10 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Home overflow '+width);
   const bounds=await gallery.boundingBox();assert.ok(bounds.y+bounds.height <= height-50,'10 espacios no caben en hero '+width+': '+JSON.stringify(bounds));
   await page.screenshot({path:'evidencias/home-'+width+'.png',fullPage:false});
+  assert.match(await page.locator('meta[name=viewport]').getAttribute('content'),/user-scalable=no/);
+  if(width<768){assert.equal(await page.evaluate(()=>{const event=new Event('gesturestart',{cancelable:true});document.dispatchEvent(event);return event.defaultPrevented}),true);const nav=page.getByRole('navigation',{name:'Navegación móvil'});assert.equal(await nav.isVisible(),true);}
+  let feedback;await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/feedback',r=>{feedback=r.request().postDataJSON();return r.fulfill({status:201,json:{status:'received'},headers:{'Access-Control-Allow-Origin':'*'}})});
+  await page.getByPlaceholder('¿Qué mejorarías de Vitrinea?').fill('Prueba local de sugerencias');await page.getByRole('button',{name:'Enviar comentario'}).click();await page.getByText('¡Gracias por tu comentario!').waitFor();assert.equal(feedback.comment,'Prueba local de sugerencias');
   await gallery.getByRole('link',{name:'Ver vitrina de BCM IA'}).click();
   await page.getByRole('heading',{name:'BCM IA',exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Contactar por Instagram'}).getAttribute('href'),'https://www.instagram.com/ia.bcm/');
@@ -38,8 +42,9 @@ try{
   await page.getByLabel('Horarios de atención').selectOption('fixed');
   await page.getByLabel('Escribe tu horario').fill('Lunes a viernes: 09:00 a 18:00');
   await page.getByLabel(/Autorizo la publicación/).check();
-  await page.getByRole('button',{name:'Enviar mi inscripción'}).click();
-  await page.getByText('¡Inscripción recibida!').waitFor();
+  await page.getByRole('button',{name:'Enviar mi postulación'}).click();
+  await page.getByText('¡Postulación recibida!').waitFor();
+  await page.waitForFunction(()=>{const r=document.querySelector('[role=status]');return r&&r.getBoundingClientRect().top>=0&&r.getBoundingClientRect().bottom<=window.innerHeight-48});
   assert.equal(sent.website,'https://ia-bcm.pages.dev/');assert.deepEqual(sent.delivery,['domicilio']);assert.deepEqual(sent.hours,['Lunes a viernes: 09:00 a 18:00']);
   assert.equal(await page.getByRole('link',{name:/Enviar solicitud en GitHub/}).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Formulario overflow '+width);

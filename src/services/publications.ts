@@ -43,3 +43,9 @@ export async function compressCover(file:File):Promise<string> {
   throw new Error('La foto es demasiado detallada. Prueba otra imagen.');
  }finally{URL.revokeObjectURL(local);}
 }
+
+export async function sendFeedback(comment:string,honeypot:string):Promise<void>{
+ const response=await fetch(PUBLICATIONS_ORIGIN+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({comment,honeypot}),credentials:'omit',signal:AbortSignal.timeout(20000)});
+ let data;try{data=await response.json()}catch{throw new Error('No pudimos recibir tu comentario. Intenta más tarde.')}
+ if(!response.ok||data.status!=='received')throw new Error(data.error||'No pudimos recibir tu comentario.');
+}

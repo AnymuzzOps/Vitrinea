@@ -13,7 +13,7 @@ const data={handle:'prueba.local',name:'Taller de prueba',tagline:'Objetos artes
 const headers={Origin:origin,'Content-Type':'application/json'};
 const auth={'oai-authenticated-user-id':'test-owner','oai-authenticated-user-email':ownerEmail,Origin:host};
 const sqlite=new DatabaseSync(':memory:');
-for(const migration of ['0000_submissions.sql','0001_admin_tokens.sql'])for(const sql of readFileSync(new URL('./drizzle/'+migration,import.meta.url),'utf8').split('--> statement-breakpoint'))sqlite.exec(sql);
+for(const migration of ['0000_submissions.sql','0001_admin_tokens.sql','0002_feedback.sql'])for(const sql of readFileSync(new URL('./drizzle/'+migration,import.meta.url),'utf8').split('--> statement-breakpoint'))sqlite.exec(sql);
 const DB={prepare(sql){const st=sqlite.prepare(sql);const wrap=(...args)=>({first:async()=>st.get(...args),all:async()=>({results:st.all(...args)}),run:async()=>({meta:{changes:st.run(...args).changes}})});return {...wrap(),bind:(...args)=>wrap(...args)}},async batch(actions){const results=[];sqlite.exec('BEGIN');try{for(const a of actions)results.push(await a.run());sqlite.exec('COMMIT');return results}catch(e){sqlite.exec('ROLLBACK');throw e}}};
 const call=(path,options)=>worker.fetch(new Request(host+path,options),{DB});
 test('API stores a real pending record, rejects duplicates, requires owner moderation, publishes after approval',async()=>{
@@ -35,4 +35,14 @@ test('API stores a real pending record, rejects duplicates, requires owner moder
  const approved=await call('/admin',{method:'POST',headers:{...auth,Origin:'null'},body:new URLSearchParams({id:receipt.id,decision:'published',csrf})});assert.equal(approved.status,303);assert.equal(approved.headers.get('Location'),'/admin');
  const replay=await call('/admin',{method:'POST',headers:auth,body:new URLSearchParams({id:receipt.id,decision:'published',csrf})});assert.equal(replay.status,403);
  const published=(await (await call('/api/catalog')).json()).businesses;assert.equal(published.length,1);assert.equal(published[0].handle,data.handle);assert.equal(published[0].name,data.name);assert.equal(published[0].website,'https://ia-bcm.pages.dev/');assert.deepEqual(published[0].delivery,data.delivery);assert.deepEqual(published[0].hours,data.hours);assert.equal(published[0].deliveryDetails,data.deliveryDetails);
+});
+
+test('public receives comments, only owner reads the feedback, markup is escaped',async()=>{
+ const body=JSON.stringify({comment:'Quisiera <b>más filtros</b>',honeypot:''});
+ const blocked=await call('/api/feedback',{method:'POST',headers:{...headers,Origin:'https://other.example'},body});assert.equal(blocked.status,403);
+ const invalid=await call('/api/feedback',{method:'POST',headers,body:JSON.stringify({comment:'a'})});assert.equal(invalid.status,400);
+ const accepted=await call('/api/feedback',{method:'POST',headers,body});assert.equal(accepted.status,201);assert.equal((await accepted.json()).status,'received');
+ const anonymous=await call('/admin');assert.equal(anonymous.status,401);assert.doesNotMatch(await anonymous.text(),/más filtros/);
+ const ownerPage=await call('/admin',{headers:auth});const markup=await ownerPage.text();assert.match(markup,/Comentarios y sugerencias/);assert.match(markup,/Quisiera &lt;b&gt;más filtros&lt;\/b&gt;/);
+ const catalog=await call('/api/catalog');assert.doesNotMatch(await catalog.text(),/más filtros/);
 });

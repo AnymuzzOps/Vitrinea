@@ -530,3 +530,19 @@
 @media(max-width:360px){.exhibition .heroText{display:none}.cabinetCornice small{letter-spacing:0}.heroPublish{font-size:.64rem}.exhibitPlaque small{font-size:.49rem}}
 @media(min-width:768px) and (max-height:700px){.exhibitCard,.openSlot{height:125px}.exhibition .heroTitle{font-size:2.6rem}.exhibitImage img{max-height:65px}}
 @media(max-width:767px) and (max-height:680px){.exhibitCard,.openSlot{height:clamp(49px,9.25svh,67px)}.exhibition .heroText{display:none}.galleryFooter{display:none}}
+
+/* Orden visual: solo titular y vitrina en el hero. */
+.exhibitionHeader{padding:4px 0 10px}
+.exhibition .heroTitle{font-size:clamp(2.05rem,4vw,3.5rem)}
+.cabinetCornice small{display:none}
+.cabinetBase{justify-content:space-between}
+.cabinetLink{display:inline-flex;align-items:center;gap:5px;color:#31594b;font-size:.72rem;font-weight:800;white-space:nowrap}
+.cabinetLink:hover{text-decoration:underline}
+.feedback{display:grid;gap:18px;padding:clamp(18px,3vw,36px);border:1px solid var(--line);background:var(--surface);border-radius:var(--radius-lg);align-items:start}
+.feedback h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:8px 0;max-width:25ch}
+.feedback p{color:var(--ink-2);font-size:.92rem;line-height:1.45}
+.feedbackIcon{display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink);width:42px;height:42px;border-radius:12px}
+.feedbackForm,.feedbackThanks{display:grid;gap:10px;min-width:0}
+.feedbackThanks{background:var(--teal-soft);border-radius:12px;padding:16px}
+@media(min-width:768px){.feedback{grid-template-columns:1fr 1.2fr;gap:32px}}
+@media(max-width:767px){.exhibitionHeader{padding:5px 0 8px}.exhibition .heroTitle{font-size:clamp(1.65rem,6vw,2.6rem)}.cabinetLink{font-size:.65rem}.feedback{gap:14px}}

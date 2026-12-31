@@ -611,3 +611,10 @@ ol {
 /* Keep the public experience within its viewport, even on narrow phones. */
 html, body, #root { max-width: 100%; overflow-x: clip; }
 @media(max-width:375px) { .container { width: min(100% - 22px, var(--content-max)); } .btn { white-space: normal; } }
+
+/* Mobile: prevent input-focus zoom and unintended gesture zoom without intercepting single-finger scrolling. */
+@media (pointer:coarse) {
+ html,body { touch-action:pan-x pan-y; }
+ input:not([type="checkbox"]):not([type="radio"]),select,textarea,.input,.select,.textarea { font-size:16px!important; }
+ a,button { touch-action:manipulation; }
+}

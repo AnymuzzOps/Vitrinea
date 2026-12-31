@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   CircleAlert,
@@ -27,6 +27,19 @@ function bottomClass({ isActive }: { isActive: boolean }) {
 
 export function AppLayout() {
   const { state, theme, toggleTheme, toasts, dismissToast } = useApp();
+  const [viewportObscured,setViewportObscured]=useState(false);
+  useEffect(()=>{
+    const vv=window.visualViewport;
+    const check=()=>setViewportObscured(!!vv&&(vv.scale>1.025||window.innerHeight-vv.height>155));
+    const stopPinch=(e:TouchEvent)=>{if(e.touches.length>1&&e.cancelable)e.preventDefault();};
+    const stopGesture=(e:Event)=>{if(e.cancelable)e.preventDefault();};
+    check();vv?.addEventListener('resize',check);vv?.addEventListener('scroll',check);window.addEventListener('resize',check);
+    document.addEventListener('touchstart',stopPinch,{passive:false});
+    document.addEventListener('touchmove',stopPinch,{passive:false});
+    document.addEventListener('gesturestart',stopGesture,{passive:false});
+    document.addEventListener('gesturechange',stopGesture,{passive:false});
+    return ()=>{vv?.removeEventListener('resize',check);vv?.removeEventListener('scroll',check);window.removeEventListener('resize',check);document.removeEventListener('touchstart',stopPinch);document.removeEventListener('touchmove',stopPinch);document.removeEventListener('gesturestart',stopGesture);document.removeEventListener('gesturechange',stopGesture);};
+  },[]);
 
   useEffect(() => {
     if (toasts.length === 0) return;
@@ -142,7 +155,7 @@ export function AppLayout() {
         </div>
       </footer>
 
-      <nav className={styles.bottomNav} aria-label="Navegación móvil">
+      <nav className={styles.bottomNav} data-viewport-obscured={viewportObscured} aria-label="Navegación móvil">
         <NavLink to="/" end className={bottomClass}>
           <Home size={21} aria-hidden="true" />
           Inicio

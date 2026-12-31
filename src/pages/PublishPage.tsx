@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, useEffect, useRef, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Image, Camera, ShieldCheck, Store } from 'lucide-react';
 import { DELIVERY_OPTIONS } from '../config/labels';
@@ -46,6 +46,12 @@ export function PublishPage() {
   const [hoursMode,setHoursMode]=useState<'unspecified'|'fixed'|'appointment'|'always'>('unspecified');
   const [hoursText,setHoursText]=useState('');
   const [receipt,setReceipt]=useState('');
+  const confirmationRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if(!receipt)return;
+    const frame=requestAnimationFrame(()=>{const el=confirmationRef.current;if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+    return ()=>cancelAnimationFrame(frame);
+  },[receipt]);
   const [sending,setSending]=useState(false);
   const [processing,setProcessing]=useState(false);
   const [photo,setPhoto]=useState('');
@@ -102,8 +108,8 @@ export function PublishPage() {
         <label className="checkbox-row"><input type="checkbox" checked={featured} onChange={e=>{setFeatured(e.target.checked);setReceipt('')}}/><span>Postular a un espacio gratuito en la exposición del inicio.</span></label>
         <label className="checkbox-row"><input type="checkbox" checked={consent} onChange={e=>{setConsent(e.target.checked);setReceipt('')}} required/><span>Autorizo la publicación de estos datos públicos y confirmo que puedo usar la imagen. No incluyo claves ni información privada.</span></label>
         {error&&<p role="alert" className="field-error">{error}</p>}
-        <button className="btn btn-primary btn-lg" type="submit" disabled={sending||processing||!!receipt}>{sending?'Enviando…':receipt?'Inscripción recibida':'Enviar mi inscripción'}</button>
-        {receipt&&<div className={styles.ready} role="status"><b><CheckCircle2 size={20}/> ¡Inscripción recibida!</b><p>Guardamos tu ficha para revisión. Cuando sea aprobada aparecerá en el directorio público. No necesitas abrir otra cuenta ni salir de Vitrinea.</p><small>Comprobante: {receipt.slice(0,8).toUpperCase()}</small><Link className="btn btn-secondary" to="/">Ver la vitrina</Link></div>}
+        <button className="btn btn-primary btn-lg" type="submit" disabled={sending||processing||!!receipt}>{sending?'Enviando…':receipt?'Postulación recibida':'Enviar mi postulación'}</button>
+        {receipt&&<div ref={confirmationRef} tabIndex={-1} className={styles.ready} role="status"><b><CheckCircle2 size={20}/> ¡Postulación recibida!</b><p>Guardamos tu ficha para revisión. Cuando sea aprobada aparecerá en el directorio público. No necesitas abrir otra cuenta ni salir de Vitrinea.</p><small>Comprobante: {receipt.slice(0,8).toUpperCase()}</small><Link className="btn btn-secondary" to="/">Ver la vitrina</Link></div>}
       </form>
       <aside className={styles.aside}>
         <span className={styles.kicker}>Cómo funciona</span><ol><li><b>Completa tu ficha.</b><span>Agrega tu Instagram y una foto de tu negocio.</span></li><li><b>Envíala directamente.</b><span>La inscripción es gratuita, sin crear cuenta ni compartir tu contraseña.</span></li><li><b>Revisamos y publicamos.</b><span>Una vez aprobada, tu ficha estará visible para todos. Los espacios destacados se asignan según disponibilidad.</span></li></ol>

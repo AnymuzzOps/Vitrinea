@@ -37,8 +37,9 @@ describe('Vitrinea real',()=>{
     fireEvent.change(screen.getByLabelText('Horarios de atención'),{target:{value:'fixed'}});
     fireEvent.change(screen.getByLabelText(/Escribe tu horario/),{target:{value:'Lunes a viernes: 09:00 a 18:00'}});
     fireEvent.click(screen.getByLabelText(/Autorizo la publicación/));
-    fireEvent.click(screen.getByRole('button',{name:'Enviar mi inscripción'}));
-    await waitFor(()=>expect(screen.getByText('¡Inscripción recibida!')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button',{name:'Enviar mi postulación'}));
+    await waitFor(()=>expect(screen.getByText('¡Postulación recibida!')).toBeInTheDocument());
+    await waitFor(()=>expect(screen.getByRole('status')).toHaveFocus());
     expect(mock).toHaveBeenCalledWith(expect.stringContaining('/api/submissions'),expect.objectContaining({method:'POST',body:expect.stringContaining('marca.real')}));
     const body=JSON.parse(String(mock.mock.calls[0][1]?.body));
     expect(body.website).toBe('https://ia-bcm.pages.dev/');expect(body.delivery).toEqual(['domicilio']);expect(body.hours).toEqual(['Lunes a viernes: 09:00 a 18:00']);

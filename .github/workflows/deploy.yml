@@ -59,6 +59,7 @@ jobs:
           curl -fSs --max-time 20 -X OPTIONS -H 'Origin: https://anymuzzops.github.io' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' -D /tmp/preflight-headers "$API/api/submissions" -o /dev/null
           cat /tmp/preflight-headers
           grep -i 'access-control-allow-origin: https://anymuzzops.github.io' /tmp/preflight-headers
+          test "$(curl -sS -X POST --max-time 20 -H 'Origin: https://anymuzzops.github.io' -H 'Content-Type: application/json' --data '{"comment":"x"}' -o /tmp/feedback-validation.json -w '%{http_code}' "$API/api/feedback")" = 400
 
       - name: Validar en navegador de escritorio y móvil
         run: |
