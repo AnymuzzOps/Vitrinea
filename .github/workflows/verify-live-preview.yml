@@ -1,0 +1,44 @@
+name: Temporarily verify deployed Vitrinea preview
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.head_ref == 'fix/vitrinea-social-preview'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify public Cloudflare Pages metadata and image
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, struct, time, re
+          from html.parser import HTMLParser
+          base='https://vitrineachile.pages.dev/'
+          image=base+'social-preview.png'
+          class Meta(HTMLParser):
+              def __init__(self): super().__init__(); self.meta={};self.styles=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='meta': self.meta[a.get('property') or a.get('name')]=a.get('content')
+                  if tag=='link' and a.get('rel')=='stylesheet': self.styles.append(a.get('href',''))
+          def fetch(url):
+              with urllib.request.urlopen(url,timeout=20) as r: return r.status,r.headers.get_content_type(),r.read()
+          for attempt in range(8):
+              try:
+                  s,kind,html=fetch(base); p=Meta();p.feed(html.decode('utf-8'))
+                  assert s==200 and p.meta.get('og:image')==image, 'OG image metadata not yet ready'
+                  assert p.meta.get('twitter:image')==image and p.meta.get('og:url')==base
+                  s,kind,png=fetch(image)
+                  assert s==200 and kind=='image/png', (s,kind)
+                  assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(1200,630)
+                  print('LIVE_OK root HTTP 200; image HTTP 200 image/png 1200x630 bytes='+str(len(png)))
+                  print('OG_TITLE '+p.meta['og:title']);print('OG_DESCRIPTION '+p.meta['og:description'])
+                  css=' '.join(fetch(urllib.parse.urljoin(base,u))[2].decode('utf-8') for u in p.styles)
+                  print('FONTS alegreya='+str('alegreya' in css.lower())+' atkinson='+str('atkinson' in css.lower())+' original_showcase_gradient='+str('#a8b1ad' in css.lower()))
+                  break
+              except Exception as e:
+                  print('attempt '+str(attempt+1)+': '+str(e),flush=True)
+                  if attempt==7: raise
+                  time.sleep(10)
+          PY
