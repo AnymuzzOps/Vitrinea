@@ -28,8 +28,8 @@ function string(value, name, min, max) {
 }
 function url(value,name,max) {
   if(value===''||value==null)return '';
-  let u;try{u=new URL(string(value,name,1,max))}catch{throw Error('Revisa '+name+'.')}
-  if(u.protocol!=='https:'||u.username||u.password)throw Error('Usa un enlace HTTPS público para '+name+'.');
+  let u;try{const raw=string(value,name,1,max);if(/\s/.test(raw))throw Error();u=new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw)?raw:'https://'+raw)}catch{throw Error('Revisa '+name+'.')}
+  if(u.protocol!=='https:'||u.username||u.password||!u.hostname.includes('.')||u.hostname.startsWith('.')||u.hostname.endsWith('.'))throw Error('Usa un enlace HTTPS público para '+name+'.');
   return u.href;
 }
 export function validate(p,locations=LOCATIONS) {
@@ -45,7 +45,17 @@ export function validate(p,locations=LOCATIONS) {
     const raw=atob(p.cover.split(',')[1]);if(raw.charCodeAt(raw.length-2)!==255||raw.charCodeAt(raw.length-1)!==217)throw Error('Archivo JPEG incompleto.');
     cover=p.cover;
   }else cover=url(p.cover,'imagen',1000);
-  return {handle,name:string(p.name,'nombre',2,80),tagline:string(p.tagline,'resumen',3,120),description:string(p.description,'descripción',5,650),primaryCategory:p.primaryCategory,regionId:p.regionId,commune:p.commune,instagram:'https://www.instagram.com/'+handle+'/',website:url(p.website,'sitio web',300),cover,featured:p.featured};
+  const deliveryStatus=p.deliveryStatus??'unspecified';
+  if(!['unspecified','physical','digital','not_offered'].includes(deliveryStatus))throw Error('Modalidad de entrega inválida.');
+  const delivery=p.delivery??[];
+  if(!Array.isArray(delivery)||delivery.length>3||delivery.some(m=>!['retiro','domicilio','envio'].includes(m))||new Set(delivery).size!==delivery.length)throw Error('Métodos de entrega inválidos.');
+  if(deliveryStatus==='physical'&&!delivery.length)throw Error('Selecciona un método de entrega o retiro.');
+  if(deliveryStatus!=='physical'&&delivery.length)throw Error('Revisa la modalidad de atención.');
+  const deliveryDetails=p.deliveryDetails===undefined||p.deliveryDetails===''?'':string(p.deliveryDetails,'detalles de entrega',1,250);
+  const inputHours=p.hours??[];
+  if(!Array.isArray(inputHours)||inputHours.length>7)throw Error('Horarios inválidos.');
+  const hours=[...new Set(inputHours.map(line=>string(line,'horario',1,120)))];
+  return {handle,name:string(p.name,'nombre',2,80),tagline:string(p.tagline,'resumen',3,120),description:string(p.description,'descripción',5,650),primaryCategory:p.primaryCategory,regionId:p.regionId,commune:p.commune,instagram:'https://www.instagram.com/'+handle+'/',website:url(p.website,'sitio web',300),cover,featured:p.featured,hours,deliveryStatus,delivery,deliveryDetails};
 }
 async function readLimited(req) {
  const reader=req.body?.getReader();if(!reader)throw Error('Sin datos.');
@@ -80,7 +90,7 @@ async function admin(req,env) {
  if(results.length){
   await env.DB.batch([env.DB.prepare('DELETE FROM admin_tokens WHERE expires_at<=?').bind(Date.now()),env.DB.prepare('INSERT INTO admin_tokens(token,user_id,expires_at) VALUES(?,?,?)').bind(csrf,req.headers.get('oai-authenticated-user-id'),Date.now()+30*60*1000)]);
  }
- const rows=results.map(row=>{const b=JSON.parse(row.payload);return '<article><h2>'+esc(b.name)+'</h2><p><a href="'+esc(b.instagram)+'" rel="noreferrer" target="_blank">@'+esc(b.handle)+'</a> · '+esc(b.commune)+'</p><p><b>'+esc(b.tagline)+'</b></p><p>'+esc(b.description)+'</p>'+(b.website?'<p><a href="'+esc(b.website)+'" rel="noreferrer" target="_blank">Ver sitio web</a></p>':'')+(b.cover?'<p><img src="'+esc(b.cover)+'" alt="Portada solicitada" referrerpolicy="no-referrer"></p>':'')+'<small>'+(b.featured?'Solicita espacio destacado · ':'')+esc(row.created_at.slice(0,10))+'</small><form method="post" action="/admin"><input type="hidden" name="id" value="'+esc(row.id)+'"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><button name="decision" value="published">Aprobar y publicar</button><button name="decision" value="rejected">Rechazar</button></form></article>'}).join('');
+ const rows=results.map(row=>{const b=JSON.parse(row.payload);return '<article><h2>'+esc(b.name)+'</h2><p><a href="'+esc(b.instagram)+'" rel="noreferrer" target="_blank">@'+esc(b.handle)+'</a> · '+esc(b.commune)+'</p><p><b>'+esc(b.tagline)+'</b></p><p>'+esc(b.description)+'</p>'+(b.website?'<p><a href="'+esc(b.website)+'" rel="noreferrer" target="_blank">Ver sitio web</a></p>':'')+(b.hours?.length?'<p><b>Horarios:</b> '+b.hours.map(esc).join(' · ')+'</p>':'')+((b.deliveryStatus&&b.deliveryStatus!=='unspecified')?'<p><b>Atención y entrega:</b> '+esc(({digital:'Servicio online',not_offered:'No realiza entregas',physical:(b.delivery||[]).map(m=>({retiro:'Retiro en tienda',domicilio:'Despacho a domicilio',envio:'Envío a regiones'}[m])).join(', ')})[b.deliveryStatus]||'')+(b.deliveryDetails?' · '+esc(b.deliveryDetails):'')+'</p>':'')+(b.cover?'<p><img src="'+esc(b.cover)+'" alt="Portada solicitada" referrerpolicy="no-referrer"></p>':'')+'<small>'+(b.featured?'Solicita espacio destacado · ':'')+esc(row.created_at.slice(0,10))+'</small><form method="post" action="/admin"><input type="hidden" name="id" value="'+esc(row.id)+'"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><button name="decision" value="published">Aprobar y publicar</button><button name="decision" value="rejected">Rechazar</button></form></article>'}).join('');
  return html('<h1>Solicitudes de Vitrinea</h1><p>Revisa el perfil y la foto antes de publicar. Los datos aprobados aparecen en el directorio público.</p><p><a href="'+FRONTEND_URL+'">Volver a Vitrinea</a> · <a href="/signout-with-chatgpt?return_to=%2Fadmin">Cerrar sesión</a></p>'+(rows||'<article>No tienes solicitudes pendientes.</article>'));
 }
 export default {async fetch(req,env) {

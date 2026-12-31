@@ -28,6 +28,7 @@ export type Theme = 'light' | 'dark';
 export type BusinessTemplate = 'clasica' | 'vibrante' | 'editorial';
 
 export type DeliveryMethod = 'retiro' | 'domicilio' | 'envio';
+export type DeliveryStatus = 'unspecified' | 'physical' | 'digital' | 'not_offered';
 
 export type ProductKind = 'producto' | 'servicio';
 
@@ -89,6 +90,8 @@ export interface Business {
   template: BusinessTemplate;
   hours: string[];
   delivery: DeliveryMethod[];
+  deliveryStatus?: DeliveryStatus;
+  deliveryDetails?: string;
   whatsapp?: string;
   email?: string;
   socials: SocialLinks;

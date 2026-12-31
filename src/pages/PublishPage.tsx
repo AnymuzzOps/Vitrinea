@@ -1,15 +1,17 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Image, Camera, ShieldCheck, Store } from 'lucide-react';
+import { DELIVERY_OPTIONS } from '../config/labels';
 import { CATEGORIES } from '../config/categories';
 import { REGIONS, ONLINE_REGION, getRegion } from '../config/chile';
 import { useApp } from '../state/AppContext';
-import type { CategoryId } from '../types';
+import type { CategoryId, DeliveryMethod, DeliveryStatus } from '../types';
 import styles from './PublishPage.module.css';
 
-import { compressCover, sendPublication, PUBLICATIONS_ADMIN } from '../services/publications';
+import { compressCover, sendPublication, PUBLICATIONS_ADMIN, normalizePublicUrl } from '../services/publications';
 export function cleanInstagram(value: string): string | null {
   let input = value.trim();
+  if(/^(www\.)?instagram\.com\//i.test(input)) input='https://'+input;
   if (/^https?:\/\//i.test(input)) {
     try {
       const url = new URL(input);
@@ -24,11 +26,6 @@ export function cleanInstagram(value: string): string | null {
     ['p','reel','reels','stories','explore','accounts','direct'].includes(input)) return null;
   return input;
 }
-const safePublicUrl = (s: string) => {
-  if (!s.trim()) return '';
-  try { const u = new URL(s.trim()); return u.protocol === 'https:' && !u.username && !u.password ? u.href : null; }
-  catch { return null; }
-};
 export function PublishPage() {
   const {state} = useApp();
   const [instagram,setInstagram]=useState('');
@@ -43,6 +40,11 @@ export function PublishPage() {
   const [featured,setFeatured]=useState(true);
   const [consent,setConsent]=useState(false);
   const [error,setError]=useState('');
+  const [deliveryStatus,setDeliveryStatus]=useState<DeliveryStatus>('unspecified');
+  const [delivery,setDelivery]=useState<DeliveryMethod[]>([]);
+  const [deliveryDetails,setDeliveryDetails]=useState('');
+  const [hoursMode,setHoursMode]=useState<'unspecified'|'fixed'|'appointment'|'always'>('unspecified');
+  const [hoursText,setHoursText]=useState('');
   const [receipt,setReceipt]=useState('');
   const [sending,setSending]=useState(false);
   const [processing,setProcessing]=useState(false);
@@ -55,10 +57,13 @@ export function PublishPage() {
     if(!handle){setError('Ingresa un usuario o URL de perfil de Instagram válida.');return;}
     if(!name.trim()||!tagline.trim()||!description.trim()){setError('Completa nombre, resumen y descripción.');return;}
     if(!getRegion(regionId)?.communes.includes(commune)){setError('Selecciona una comuna válida.');return;}
-    const publicWebsite=safePublicUrl(website), publicCover=photo||safePublicUrl(cover);
-    if(publicWebsite===null||publicCover===null){setError('Los enlaces opcionales deben comenzar con https:// y ser públicos.');return;}
+    const publicWebsite=normalizePublicUrl(website), publicCover=photo||normalizePublicUrl(cover);
+    if(publicWebsite===null||publicCover===null){setError('Revisa el sitio web y la imagen. Puedes escribir solo el dominio, por ejemplo mi-negocio.cl.');return;}
     if(!consent){setError('Confirma que tienes permiso para publicar estos datos públicos.');return;}
-    const payload={ handle,name:name.trim(),tagline:tagline.trim(),description:description.trim(),primaryCategory:category,regionId,commune,website:publicWebsite,cover:publicCover,featured,consent:true,honeypot };
+    if(deliveryStatus==='physical'&&!delivery.length){setError('Selecciona al menos una modalidad de entrega o retiro.');return;}
+    const hours=hoursMode==='fixed'?hoursText.split('\n').map(s=>s.trim()).filter(Boolean):hoursMode==='appointment'?['Atención previa coordinación']:hoursMode==='always'?['Atención 24 horas, todos los días']:[];
+    if(hoursMode==='fixed'&&(!hours.length||hours.length>7||hours.some(h=>h.length>120))){setError('Ingresa tus horarios (hasta 7 líneas de 120 caracteres).');return;}
+    const payload={ handle,name:name.trim(),tagline:tagline.trim(),description:description.trim(),primaryCategory:category,regionId,commune,website:publicWebsite,cover:publicCover,featured,consent:true,honeypot,hours,deliveryStatus,delivery:deliveryStatus==='physical'?delivery:[],deliveryDetails:deliveryStatus==='unspecified'?'':deliveryDetails.trim() };
     setSending(true);
     try { setReceipt(await sendPublication(payload)); }
     catch(e){setError(e instanceof Error && e.message!=='Failed to fetch' ? e.message : 'No se pudo comunicar con el servicio. Tu inscripción no se ha confirmado. Intenta de nuevo.');}
@@ -81,10 +86,19 @@ export function PublishPage() {
         <label className="field"><span className="field-label">Descripción</span><textarea className="textarea" value={description} onChange={e=>{setDescription(e.target.value);setReceipt('')}} required maxLength={650} placeholder="Cuenta qué ofreces, cómo trabajas y para quién."/><small className="field-hint">{description.length}/650</small></label>
         <label className="field"><span className="field-label">Categoría</span><select className="select" value={category} onChange={e=>{setCategory(e.target.value as CategoryId);setReceipt('')}}>{CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <div className="form-grid form-grid-2"><label className="field"><span className="field-label">Región o atención online</span><select className="select" value={regionId} onChange={e=>{setRegion(e.target.value);setCommune(getRegion(e.target.value)?.communes[0]||'');setReceipt('')}}>{[ONLINE_REGION,...REGIONS].map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label><label className="field"><span className="field-label">Comuna</span><select className="select" value={commune} onChange={e=>{setCommune(e.target.value);setReceipt('')}}>{getRegion(regionId)?.communes.map(c=><option key={c}>{c}</option>)}</select></label></div>
-        <label className="field"><span className="field-label">Sitio web <small className="optional">opcional</small></span><input className="input" type="url" value={website} onChange={e=>{setWebsite(e.target.value);setReceipt('')}} placeholder="https://mi-negocio.cl" maxLength={300}/></label>
+        <label className="field"><span className="field-label">Sitio web <small className="optional">opcional</small></span><input className="input" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} value={website} onChange={e=>{setWebsite(e.target.value);setReceipt('')}} placeholder="mi-negocio.cl" maxLength={300}/><small className="field-hint">Puedes escribir solo el dominio. Agregaremos https:// automáticamente.</small></label>
         <label className="field"><span className="field-label"><Image size={16}/> Foto de tu emprendimiento <small className="optional">opcional</small></span><input className="input" type="file" accept="image/*" onChange={async e=>{const file=e.currentTarget.files?.[0];setError('');setPhoto('');setReceipt('');if(!file)return;setProcessing(true);try{setPhoto(await compressCover(file));}catch(e){setError(e instanceof Error?e.message:'No se pudo leer la foto.');}finally{setProcessing(false)}}}/><small className="field-hint">{processing?'Preparando la imagen…':'Selecciona una foto de tu galería. Se optimiza automáticamente.'}</small></label>
         {photo&&<div className={styles.photoPreview}><img src={photo} alt="Vista previa de tu portada"/><button type="button" onClick={()=>{setPhoto('');setReceipt('')}} className="btn btn-secondary">Quitar foto</button></div>}
-        {!photo&&<label className="field"><span className="field-label">O enlace directo de imagen <small className="optional">opcional</small></span><input className="input" type="url" value={cover} onChange={e=>{setCover(e.target.value);setReceipt('')}} placeholder="https://… imagen pública" maxLength={1000}/></label>}
+        {!photo&&<label className="field"><span className="field-label">O enlace directo de imagen <small className="optional">opcional</small></span><input className="input" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} value={cover} onChange={e=>{setCover(e.target.value);setReceipt('')}} placeholder="https://… imagen pública" maxLength={1000}/></label>}
+        <fieldset className={styles.formSection}>
+          <legend>Entregas y atención</legend>
+          <p className="field-hint">Informa cómo pueden recibir tus productos o servicios.</p>
+          <label className="field"><span className="field-label">¿Realizas entregas o retiros?</span><select className="select" value={deliveryStatus} onChange={e=>{setDeliveryStatus(e.target.value as DeliveryStatus);setReceipt('')}}><option value="unspecified">Prefiero informar después</option><option value="physical">Sí, entrega o retiro de productos</option><option value="digital">Atención o servicio online</option><option value="not_offered">No realizo entregas</option></select></label>
+          {deliveryStatus==='physical'&&<div className={styles.deliveryChoices}>{DELIVERY_OPTIONS.map(method=><label key={method.id} className="checkbox-row"><input type="checkbox" checked={delivery.includes(method.id)} onChange={()=>{setDelivery(old=>old.includes(method.id)?old.filter(m=>m!==method.id):[...old,method.id]);setReceipt('')}}/><span><b>{method.label}</b><small>{method.hint}</small></span></label>)}</div>}
+          {deliveryStatus!=='unspecified'&&<label className="field"><span className="field-label">Detalles de atención o entrega <small className="optional">opcional</small></span><textarea className="textarea" value={deliveryDetails} onChange={e=>{setDeliveryDetails(e.target.value);setReceipt('')}} maxLength={250} rows={3} placeholder="Por ejemplo, envíos por pagar a todo Chile, retiro coordinado o atención por videollamada."/></label>}
+          <label className="field"><span className="field-label">Horarios de atención</span><select className="select" value={hoursMode} onChange={e=>{setHoursMode(e.target.value as typeof hoursMode);setReceipt('')}}><option value="unspecified">Por informar</option><option value="fixed">Horario fijo</option><option value="appointment">Previa coordinación</option><option value="always">24 horas, todos los días</option></select></label>
+          {hoursMode==='fixed'&&<label className="field"><span className="field-label">Escribe tu horario</span><textarea className="textarea" value={hoursText} onChange={e=>{setHoursText(e.target.value);setReceipt('')}} maxLength={700} rows={3} placeholder={'Lunes a viernes: 09:00 a 18:00\nSábado: 10:00 a 14:00'} required/><small className="field-hint">Escribe un horario por línea. Puedes agrupar días con el mismo horario.</small></label>}
+        </fieldset>
         <label className="checkbox-row"><input type="checkbox" checked={featured} onChange={e=>{setFeatured(e.target.checked);setReceipt('')}}/><span>Postular a un espacio gratuito en la exposición del inicio.</span></label>
         <label className="checkbox-row"><input type="checkbox" checked={consent} onChange={e=>{setConsent(e.target.checked);setReceipt('')}} required/><span>Autorizo la publicación de estos datos públicos y confirmo que puedo usar la imagen. No incluyo claves ni información privada.</span></label>
         {error&&<p role="alert" className="field-error">{error}</p>}

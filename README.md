@@ -6,7 +6,7 @@ Vitrina de emprendimientos de Chile. La edición inaugural contiene diez espacio
 
 ## Publicaciones reales
 
-- [Inscribir emprendimiento](https://anymuzzops.github.io/Vitrinea/#/publicar): completa el perfil público de Instagram, nombre, categoría, ubicación y descripción. Adjunta una imagen de tu galería (se convierte a JPEG y se comprime en el dispositivo) o usa un enlace HTTPS autorizado.
+- [Inscribir emprendimiento](https://anymuzzops.github.io/Vitrinea/#/publicar): completa el perfil público de Instagram, nombre, categoría, ubicación, descripción, horarios y condiciones de entrega. El sitio web acepta dominios sin escribir https://. Adjunta una imagen de tu galería (se convierte a JPEG y se comprime en el dispositivo) o usa un enlace HTTPS autorizado.
 - Pulsa **Enviar mi inscripción**. No necesitas GitHub, registro de Vitrinea o contraseña de Instagram. El comprobante confirma recepción en la base de datos, no publicación.
 - [Administrar solicitudes](https://vitrinea-publicaciones.spunkydrive.chatgpt.site/admin): el propietario ingresa con su cuenta ChatGPT, revisa el negocio, y aprueba o rechaza. Al aprobar, la ficha pasa al catálogo público sin reconstruir GitHub Pages.
 - Los primeros diez negocios destacados ocupan el escaparate; el resto aparece en Explorar. Los espacios vacíos jamás simulan negocios.

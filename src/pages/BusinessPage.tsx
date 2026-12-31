@@ -281,8 +281,9 @@ export function BusinessPage() {
                     </span>
                   ))
                 ) : (
-                  <span className={styles.sideListItem}>Consulta condiciones de entrega.</span>
+                  <span className={styles.sideListItem}>{business.deliveryStatus==='digital'?'Atención o servicio online':business.deliveryStatus==='not_offered'?'No realiza entregas':'Consulta condiciones de entrega.'}</span>
                 )}
+                {business.deliveryDetails&&<span className={styles.sideListItem}>{business.deliveryDetails}</span>}
               </div>
             </div>
 

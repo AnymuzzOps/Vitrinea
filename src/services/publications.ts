@@ -1,8 +1,20 @@
+import type { DeliveryMethod, DeliveryStatus } from '../types';
 export const PUBLICATIONS_ORIGIN = 'https://vitrinea-publicaciones.spunkydrive.chatgpt.site';
 export const PUBLICATIONS_ADMIN = PUBLICATIONS_ORIGIN + '/admin';
 export interface CatalogEntry {
  handle:string; name:string; tagline:string; description:string; primaryCategory:string; regionId:string; commune:string;
- instagram:string; website?:string; cover?:string; logo?:string; gallery?:string[]; featured:boolean; createdAt:string;
+ instagram:string; website?:string; cover?:string; logo?:string; gallery?:string[]; featured:boolean; createdAt:string; hours?:string[]; delivery?:DeliveryMethod[]; deliveryStatus?:DeliveryStatus; deliveryDetails?:string;
+}
+/** Acepta dominios escritos sin protocolo, sin depender de la validación nativa de URL. */
+export function normalizePublicUrl(value:string):string|null {
+ const raw=value.trim();
+ if(!raw)return '';
+ if(/\s/.test(raw))return null;
+ try {
+  const candidate=/^[a-z][a-z0-9+.-]*:/i.test(raw)?raw:'https://'+raw;
+  const u=new URL(candidate);
+  return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.includes('.')&&!u.hostname.startsWith('.')&&!u.hostname.endsWith('.')?u.href:null;
+ }catch{return null;}
 }
 export async function fetchCatalog(signal?:AbortSignal):Promise<CatalogEntry[]> {
  const response=await fetch(PUBLICATIONS_ORIGIN+'/api/catalog',{signal,cache:'no-store',credentials:'omit'});

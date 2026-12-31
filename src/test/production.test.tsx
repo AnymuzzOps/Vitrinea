@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppProvider } from '../state/AppContext';
 import { HomePage } from '../pages/HomePage';
 import { createInitialState } from '../data/seed';
+import { normalizePublicUrl } from '../services/publications';
 import { PublishPage, cleanInstagram } from '../pages/PublishPage';
 describe('Vitrinea real',()=>{
  it('muestra diez espacios, BCM IA, sin titulares ficticios ni controles horizontales',()=>{
@@ -17,6 +18,9 @@ describe('Vitrinea real',()=>{
  it('normaliza perfil Instagram pero no publicaciones, URLs externas ni nombres inválidos',()=>{
     expect(cleanInstagram('https://www.instagram.com/IA.BCM/?utm_source=qr')).toBe('ia.bcm');
     expect(cleanInstagram('@ia.bcm')).toBe('ia.bcm');
+    expect(cleanInstagram('instagram.com/ia.bcm')).toBe('ia.bcm');
+    expect(normalizePublicUrl('ia-bcm.pages.dev')).toBe('https://ia-bcm.pages.dev/');
+    expect(normalizePublicUrl('javascript:alert(1)')).toBeNull();
     expect(cleanInstagram('https://instagram.com/p/xyz/')).toBeNull();
     expect(cleanInstagram('https://example.com/ia.bcm')).toBeNull();
  });
@@ -27,10 +31,17 @@ describe('Vitrinea real',()=>{
     fireEvent.change(screen.getByPlaceholderText('El nombre que ven tus clientes'),{target:{value:'Marca real'}});
     fireEvent.change(screen.getByPlaceholderText('Por ejemplo, diseño web para emprendimientos'),{target:{value:'Tienda online'}});
     fireEvent.change(screen.getByPlaceholderText('Cuenta qué ofreces, cómo trabajas y para quién.'),{target:{value:'Productos para tu casa y tu negocio.'}});
+    fireEvent.change(screen.getByPlaceholderText('mi-negocio.cl'),{target:{value:'ia-bcm.pages.dev'}});
+    fireEvent.change(screen.getByLabelText('¿Realizas entregas o retiros?'),{target:{value:'physical'}});
+    fireEvent.click(screen.getByLabelText(/Despacho a domicilio/));
+    fireEvent.change(screen.getByLabelText('Horarios de atención'),{target:{value:'fixed'}});
+    fireEvent.change(screen.getByLabelText('Escribe tu horario'),{target:{value:'Lunes a viernes: 09:00 a 18:00'}});
     fireEvent.click(screen.getByLabelText(/Autorizo la publicación/));
     fireEvent.click(screen.getByRole('button',{name:'Enviar mi inscripción'}));
     await waitFor(()=>expect(screen.getByText('¡Inscripción recibida!')).toBeInTheDocument());
     expect(mock).toHaveBeenCalledWith(expect.stringContaining('/api/submissions'),expect.objectContaining({method:'POST',body:expect.stringContaining('marca.real')}));
+    const body=JSON.parse(String(mock.mock.calls[0][1]?.body));
+    expect(body.website).toBe('https://ia-bcm.pages.dev/');expect(body.delivery).toEqual(['domicilio']);expect(body.hours).toEqual(['Lunes a viernes: 09:00 a 18:00']);
     expect(screen.queryByRole('link',{name:/Enviar solicitud en GitHub/})).not.toBeInTheDocument();
     mock.mockRestore();
  });
