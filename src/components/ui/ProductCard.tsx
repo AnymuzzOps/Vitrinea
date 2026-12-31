@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle } from './VitrineaIcons';
 import type { Business, Product } from '../../types';
 import { AVAILABILITY_LABELS, PRODUCT_KIND_LABELS } from '../../config/labels';
 import { discountPercent, effectivePrice, formatCLP, isOnOffer } from '../../utils/format';

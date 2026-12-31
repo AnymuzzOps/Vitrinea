@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Compass, Home } from 'lucide-react';
+import { Compass, Home } from '../components/ui/VitrineaIcons';
 
 export function NotFoundPage() {
   return (

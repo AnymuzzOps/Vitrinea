@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleAlert, Pencil, Plus, Trash2 } from '../components/ui/VitrineaIcons';
 import { useApp } from '../state/AppContext';
 import { CATEGORIES, getCategory } from '../config/categories';
 import { REGIONS, getRegion, isValidLocation, isValidRegion } from '../config/chile';

@@ -14,19 +14,19 @@ import {
   Shapes,
   Shirt,
   Sofa,
-  Sparkles,
+  Beauty,
   Store,
   Utensils,
-  type LucideIcon,
-} from 'lucide-react';
+  type VitrineaIcon,
+} from './VitrineaIcons';
 import { getCategory } from '../../config/categories';
 import type { CategoryId } from '../../types';
 
-const ICONS: Record<string, LucideIcon> = {
+const ICONS: Record<string, VitrineaIcon> = {
   utensils: Utensils,
   cake: Cake,
   shirt: Shirt,
-  sparkles: Sparkles,
+  beauty: Beauty,
   palette: Palette,
   sofa: Sofa,
   cpu: Cpu,

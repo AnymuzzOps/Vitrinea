@@ -16,7 +16,7 @@ import {
   Music2,
   Share2,
   Truck,
-} from 'lucide-react';
+} from '../components/ui/VitrineaIcons';
 import { useApp } from '../state/AppContext';
 import { getCategory } from '../config/categories';
 import { getRegionName } from '../config/chile';

@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useRef, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Image, Camera, ShieldCheck, Store } from 'lucide-react';
+import { CheckCircle2, Image, Camera, ShieldCheck, Store } from '../components/ui/VitrineaIcons';
 import { DELIVERY_OPTIONS } from '../config/labels';
 import { CATEGORIES } from '../config/categories';
 import { REGIONS, ONLINE_REGION, getRegion } from '../config/chile';

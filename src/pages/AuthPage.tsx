@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { CircleAlert, LogIn } from 'lucide-react';
+import { CircleAlert, LogIn } from '../components/ui/VitrineaIcons';
 import { useApp } from '../state/AppContext';
 import { CATEGORIES } from '../config/categories';
 import { REGIONS, getRegion } from '../config/chile';
