@@ -50,6 +50,10 @@ try{
   await page.getByPlaceholder('Por ejemplo, diseño web para emprendimientos').fill('Productos artesanales');
   await page.getByPlaceholder('Cuenta qué ofreces, cómo trabajas y para quién.').fill('Hecho a mano en Chile.');
   await page.getByPlaceholder('mi-negocio.cl').fill('ia-bcm.pages.dev');
+  await page.getByLabel(/Foto de perfil o logo/).setInputFiles('public/images/businesses/bcm-os-512.png');
+  await page.getByRole('img',{name:'Vista previa de tu foto de perfil'}).waitFor();
+  await page.getByLabel(/Foto de portada/).setInputFiles('public/images/businesses/bcm-ia.jpg');
+  await page.getByRole('img',{name:'Vista previa de tu portada'}).waitFor();
   await page.getByLabel('¿Realizas entregas o retiros?').selectOption('physical');
   await page.getByLabel(/Despacho a domicilio/).check();
   await page.getByLabel('Horarios de atención').selectOption('fixed');
@@ -58,6 +62,7 @@ try{
   await page.getByRole('button',{name:'Enviar mi postulación'}).click();
   await page.getByText('¡Postulación recibida!').waitFor();
   await page.waitForFunction(()=>{const r=document.querySelector('[role=status]');return r&&r.getBoundingClientRect().top>=0&&r.getBoundingClientRect().bottom<=window.innerHeight-48});
+  assert.match(sent.logo,/^data:image\/jpeg;base64,/);assert.match(sent.cover,/^data:image\/jpeg;base64,/);assert.notEqual(sent.logo,sent.cover);assert.ok(sent.logo.length<=120000);assert.ok(sent.cover.length<=230000);
   assert.equal(sent.website,'https://ia-bcm.pages.dev/');assert.deepEqual(sent.delivery,['domicilio']);assert.deepEqual(sent.hours,['Lunes a viernes: 09:00 a 18:00']);
   assert.equal(await page.getByRole('link',{name:/Enviar solicitud en GitHub/}).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Formulario overflow '+width);
@@ -68,7 +73,8 @@ try{
   await page.unroute('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog');
   await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[{...sent,instagram:'https://www.instagram.com/negocio.real/',createdAt:'2026-12-31T14:00:00.000Z'}]},headers:{'Access-Control-Allow-Origin':'*'}}));
   await page.goto(base+'#/vitrina/negocio.real');await page.reload();await page.getByRole('heading',{name:'Negocio real',exact:true}).waitFor();
-  await page.getByText('Lunes a viernes: 09:00 a 18:00',{exact:true}).waitFor();await page.getByText('Despacho a domicilio',{exact:true}).waitFor();
+  await page.getByText('Lunes a viernes: 09:00 a 18:00',{exact:true}).waitFor();
+  assert.equal(await page.locator('img[alt="Logo de Negocio real"]').getAttribute('src'),sent.logo);assert.equal(await page.locator('img[alt="Portada de Negocio real"]').getAttribute('src'),sent.cover);await page.getByText('Despacho a domicilio',{exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Visitar sitio web',exact:true}).getAttribute('href'),'https://ia-bcm.pages.dev/');
   assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height,'px OK')
  }

@@ -1,5 +1,4 @@
 import type { DeliveryMethod, DeliveryStatus } from '../types';
-// Se puede apuntar a un Worker propio mediante una variable de compilación.
 export const PUBLICATIONS_ORIGIN = (import.meta.env.VITE_PUBLICATIONS_ORIGIN?.trim() || 'https://vitrinea-publicaciones.spunkydrive.chatgpt.site').replace(/\/+$/, '');
 export const PUBLICATIONS_ADMIN = PUBLICATIONS_ORIGIN + '/admin';
 export interface CatalogEntry {
@@ -30,17 +29,19 @@ export async function sendPublication(payload:Record<string,unknown>):Promise<st
  if(!response.ok||data.status!=='pending'||typeof data.id!=='string')throw new Error(data.error||'No se pudo recibir tu inscripción.');
  return data.id;
 }
-export async function compressCover(file:File):Promise<string> {
+export async function compressCover(file:File,kind:'cover'|'profile'='cover'):Promise<string> {
  if(!file.type.startsWith('image/')||file.size>20*1024*1024)throw new Error('Selecciona una foto de hasta 20 MB.');
  const img=new window.Image(), local=URL.createObjectURL(file);
  try {
   img.src=local;await img.decode();
   if(!img.width||!img.height)throw new Error('No se pudo leer la foto.');
-  const scale=Math.min(1,1000/Math.max(img.width,img.height));
+  const limit=kind==='profile'?512:1000;
+  const sizeLimit=kind==='profile'?120000:230000;
+  const scale=Math.min(1,limit/Math.max(img.width,img.height));
   const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('No se pudo procesar la foto.');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  for(let quality=.85;quality>=.25;quality-=.1){const result=canvas.toDataURL('image/jpeg',quality);if(result.length<=230000)return result;}
+  for(let quality=.85;quality>=.25;quality-=.1){const result=canvas.toDataURL('image/jpeg',quality);if(result.length<=sizeLimit)return result;}
   throw new Error('La foto es demasiado detallada. Prueba otra imagen.');
  }finally{URL.revokeObjectURL(local);}
 }

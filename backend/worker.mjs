@@ -1,12 +1,12 @@
 // Build replaces these literals from locations.json and private administrator configuration.
 const LOCATIONS = /* LOCATIONS */ null;
 const OWNER_HASH = /* OWNER_HASH */ '';
-const FRONTEND = 'https://anymuzzops.github.io';
-const FRONTEND_URL = FRONTEND + '/Vitrinea/';
-const MAX_BODY=280_000;
+const FRONTENDS = new Set(['https://anymuzzops.github.io','https://vitrineachile.pages.dev']);
+const FRONTEND_URL = 'https://vitrineachile.pages.dev/';
+const MAX_BODY=400_000;
 function cors(req) {
   const origin=req.headers.get('Origin');
-  return origin===FRONTEND?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'}:{};
+  return FRONTENDS.has(origin)?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'}:{};
 }
 function json(req, body, status=200) {
   return Response.json(body,{status,headers:{...cors(req),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -32,6 +32,15 @@ function url(value,name,max) {
   if(u.protocol!=='https:'||u.username||u.password||!u.hostname.includes('.')||u.hostname.startsWith('.')||u.hostname.endsWith('.'))throw Error('Usa un enlace HTTPS público para '+name+'.');
   return u.href;
 }
+function imageValue(value,name,max){
+ if(value==null||value==='')return '';
+ if(typeof value!=='string')throw Error('Revisa '+name+'.');
+ if(!value.startsWith('data:'))return url(value,name,1000);
+ if(value.length>max||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(value))throw Error('La '+name+' no tiene un formato JPEG válido o supera el tamaño permitido.');
+ let raw;try{raw=atob(value.split(',')[1])}catch{throw Error('Archivo de imagen inválido.')}
+ if(raw.charCodeAt(raw.length-2)!==255||raw.charCodeAt(raw.length-1)!==217)throw Error('Archivo JPEG incompleto.');
+ return value;
+}
 export function validate(p,locations=LOCATIONS) {
   if(!p||typeof p!=='object'||Array.isArray(p))throw Error('Ficha inválida.');
   const handle=string(p.handle,'Instagram',1,30).toLowerCase();
@@ -39,12 +48,8 @@ export function validate(p,locations=LOCATIONS) {
   if(!locations.categories.includes(p.primaryCategory)||!Object.hasOwn(locations.regions,p.regionId)||!locations.regions[p.regionId].includes(p.commune))throw Error('Categoría o ubicación inválida.');
   if(p.consent!==true||typeof p.featured!=='boolean')throw Error('Confirma la autorización de publicación.');
   if(p.honeypot)throw Error('Solicitud inválida.');
-  let cover='';
-  if(p.cover?.startsWith('data:')){
-    if(typeof p.cover!=='string'||p.cover.length>230000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(p.cover))throw Error('La foto debe ser JPEG y pesar menos de 170 KB después de comprimirla.');
-    const raw=atob(p.cover.split(',')[1]);if(raw.charCodeAt(raw.length-2)!==255||raw.charCodeAt(raw.length-1)!==217)throw Error('Archivo JPEG incompleto.');
-    cover=p.cover;
-  }else cover=url(p.cover,'imagen',1000);
+  const cover=imageValue(p.cover,'portada',230000);
+  const logo=imageValue(p.logo,'foto de perfil',120000);
   const deliveryStatus=p.deliveryStatus??'unspecified';
   if(!['unspecified','physical','digital','not_offered'].includes(deliveryStatus))throw Error('Modalidad de entrega inválida.');
   const delivery=p.delivery??[];
@@ -55,7 +60,7 @@ export function validate(p,locations=LOCATIONS) {
   const inputHours=p.hours??[];
   if(!Array.isArray(inputHours)||inputHours.length>7)throw Error('Horarios inválidos.');
   const hours=[...new Set(inputHours.map(line=>string(line,'horario',1,120)))];
-  return {handle,name:string(p.name,'nombre',2,80),tagline:string(p.tagline,'resumen',3,120),description:string(p.description,'descripción',5,650),primaryCategory:p.primaryCategory,regionId:p.regionId,commune:p.commune,instagram:'https://www.instagram.com/'+handle+'/',website:url(p.website,'sitio web',300),cover,featured:p.featured,hours,deliveryStatus,delivery,deliveryDetails};
+  return {handle,name:string(p.name,'nombre',2,80),tagline:string(p.tagline,'resumen',3,120),description:string(p.description,'descripción',5,650),primaryCategory:p.primaryCategory,regionId:p.regionId,commune:p.commune,instagram:'https://www.instagram.com/'+handle+'/',website:url(p.website,'sitio web',300),cover,logo,featured:p.featured,hours,deliveryStatus,delivery,deliveryDetails};
 }
 async function readLimited(req) {
  const reader=req.body?.getReader();if(!reader)throw Error('Sin datos.');
@@ -74,11 +79,19 @@ async function admin(req,env) {
    if(typeof id!=='string'||!/^[-a-f0-9]{36}$/.test(id)||!['published','rejected'].includes(decision))return html('<h1>Solicitud inválida</h1>',400);
    const consumed=await env.DB.prepare('DELETE FROM admin_tokens WHERE token=? AND user_id=? AND expires_at>? RETURNING token').bind(token,req.headers.get('oai-authenticated-user-id'),Date.now()).first();
    if(!consumed)return html('<h1>La sesión del formulario expiró</h1><p>Tu inscripción sigue guardada. <a href="/admin">Vuelve al panel y repite la acción</a>.</p>',403);
-   const row=await env.DB.prepare("SELECT handle FROM submissions WHERE id=? AND status='pending'").bind(id).first();
+   const row=await env.DB.prepare("SELECT handle,payload FROM submissions WHERE id=? AND status='pending'").bind(id).first();
    if(row){
      const now=new Date().toISOString();
      const actions=[];
-     if(decision==='published')actions.push(env.DB.prepare("UPDATE submissions SET status='superseded',reviewed_at=? WHERE handle=? AND status='published' AND EXISTS(SELECT 1 FROM submissions WHERE id=? AND status='pending')").bind(now,row.handle,id));
+     if(decision==='published'){
+       const previous=await env.DB.prepare("SELECT payload FROM submissions WHERE handle=? AND status='published' ORDER BY created_at DESC LIMIT 1").bind(row.handle).first();
+       if(previous){
+        const older=JSON.parse(previous.payload),next=JSON.parse(row.payload);
+        for(const key of ['cover','logo','gallery'])if(!next[key]&&older[key])next[key]=older[key];
+        actions.push(env.DB.prepare("UPDATE submissions SET payload=? WHERE id=? AND status='pending'").bind(JSON.stringify(next),id));
+       }
+       actions.push(env.DB.prepare("UPDATE submissions SET status='superseded',reviewed_at=? WHERE handle=? AND status='published' AND EXISTS(SELECT 1 FROM submissions WHERE id=? AND status='pending')").bind(now,row.handle,id));
+     }
      actions.push(env.DB.prepare("UPDATE submissions SET status=?, reviewed_at=? WHERE id=? AND status='pending'").bind(decision,now,id));
      await env.DB.batch(actions);
    }
@@ -90,7 +103,7 @@ async function admin(req,env) {
  if(results.length){
   await env.DB.batch([env.DB.prepare('DELETE FROM admin_tokens WHERE expires_at<=?').bind(Date.now()),env.DB.prepare('INSERT INTO admin_tokens(token,user_id,expires_at) VALUES(?,?,?)').bind(csrf,req.headers.get('oai-authenticated-user-id'),Date.now()+30*60*1000)]);
  }
- const rows=results.map(row=>{const b=JSON.parse(row.payload);return '<article><h2>'+esc(b.name)+'</h2><p><a href="'+esc(b.instagram)+'" rel="noreferrer" target="_blank">@'+esc(b.handle)+'</a> · '+esc(b.commune)+'</p><p><b>'+esc(b.tagline)+'</b></p><p>'+esc(b.description)+'</p>'+(b.website?'<p><a href="'+esc(b.website)+'" rel="noreferrer" target="_blank">Ver sitio web</a></p>':'')+(b.hours?.length?'<p><b>Horarios:</b> '+b.hours.map(esc).join(' · ')+'</p>':'')+((b.deliveryStatus&&b.deliveryStatus!=='unspecified')?'<p><b>Atención y entrega:</b> '+esc(({digital:'Servicio online',not_offered:'No realiza entregas',physical:(b.delivery||[]).map(m=>({retiro:'Retiro en tienda',domicilio:'Despacho a domicilio',envio:'Envío a regiones'}[m])).join(', ')})[b.deliveryStatus]||'')+(b.deliveryDetails?' · '+esc(b.deliveryDetails):'')+'</p>':'')+(b.cover?'<p><img src="'+esc(b.cover)+'" alt="Portada solicitada" referrerpolicy="no-referrer"></p>':'')+'<small>'+(b.featured?'Solicita espacio destacado · ':'')+esc(row.created_at.slice(0,10))+'</small><form method="post" action="/admin"><input type="hidden" name="id" value="'+esc(row.id)+'"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><button name="decision" value="published">Aprobar y publicar</button><button name="decision" value="rejected">Rechazar</button></form></article>'}).join('');
+ const rows=results.map(row=>{const b=JSON.parse(row.payload);return '<article><h2>'+esc(b.name)+'</h2><p><a href="'+esc(b.instagram)+'" rel="noreferrer" target="_blank">@'+esc(b.handle)+'</a> · '+esc(b.commune)+'</p><p><b>'+esc(b.tagline)+'</b></p><p>'+esc(b.description)+'</p>'+(b.website?'<p><a href="'+esc(b.website)+'" rel="noreferrer" target="_blank">Ver sitio web</a></p>':'')+(b.hours?.length?'<p><b>Horarios:</b> '+b.hours.map(esc).join(' · ')+'</p>':'')+((b.deliveryStatus&&b.deliveryStatus!=='unspecified')?'<p><b>Atención y entrega:</b> '+esc(({digital:'Servicio online',not_offered:'No realiza entregas',physical:(b.delivery||[]).map(m=>({retiro:'Retiro en tienda',domicilio:'Despacho a domicilio',envio:'Envío a regiones'}[m])).join(', ')})[b.deliveryStatus]||'')+(b.deliveryDetails?' · '+esc(b.deliveryDetails):'')+'</p>':'')+(b.logo?'<p><b>Foto de perfil</b><br><img src="'+esc(b.logo)+'" alt="Foto de perfil solicitada" referrerpolicy="no-referrer" style="width:86px;height:86px;object-fit:contain"></p>':'')+(b.cover?'<p><b>Portada</b><br><img src="'+esc(b.cover)+'" alt="Portada solicitada" referrerpolicy="no-referrer"></p>':'')+'<small>'+(b.featured?'Solicita espacio destacado · ':'')+esc(row.created_at.slice(0,10))+'</small><form method="post" action="/admin"><input type="hidden" name="id" value="'+esc(row.id)+'"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><button name="decision" value="published">Aprobar y publicar</button><button name="decision" value="rejected">Rechazar</button></form></article>'}).join('');
  const {results:feedback}=await env.DB.prepare("SELECT comment,created_at FROM feedback ORDER BY created_at DESC LIMIT 100").all();
  const comments=feedback.map(row=>'<article><small>'+esc(row.created_at.slice(0,10))+'</small><p style="white-space:pre-wrap">'+esc(row.comment)+'</p></article>').join('');
  return html('<h1>Solicitudes de Vitrinea</h1><p>Revisa el perfil y la foto antes de publicar. Los datos aprobados aparecen en el directorio público.</p><p><a href="'+FRONTEND_URL+'">Volver a Vitrinea</a> · <a href="/signout-with-chatgpt?return_to=%2Fadmin">Cerrar sesión</a></p>'+(rows||'<article>No tienes solicitudes pendientes.</article>')+'<h2>Comentarios y sugerencias</h2><p>Mensajes enviados desde Vitrinea. Solo tú puedes verlos.</p>'+(comments||'<article>No tienes comentarios todavía.</article>'));
@@ -105,7 +118,7 @@ export default {async fetch(req,env) {
    return json(req,{businesses:results.map(r=>({...JSON.parse(r.payload),createdAt:r.created_at}))});
   }
   if(u.pathname==='/api/feedback'&&req.method==='POST'){
-   if(req.headers.get('Origin')!==FRONTEND)return json(req,{error:'Origen no autorizado.'},403);
+   if(!FRONTENDS.has(req.headers.get('Origin')))return json(req,{error:'Origen no autorizado.'},403);
    if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json(req,{error:'Formato inválido.'},415);
    let comment;try{const p=await readLimited(req);if(!p||typeof p!=='object'||p.honeypot)throw Error('Comentario inválido.');comment=string(p.comment,'comentario',5,1000);}catch(e){return json(req,{error:e.message},400);}
    const now=new Date(),id=crypto.randomUUID();
@@ -115,7 +128,7 @@ export default {async fetch(req,env) {
    return json(req,{id,status:'received'},201);
   }
   if(u.pathname==='/api/submissions'&&req.method==='POST'){
-   if(req.headers.get('Origin')!==FRONTEND)return json(req,{error:'Origen no autorizado.'},403);
+   if(!FRONTENDS.has(req.headers.get('Origin')))return json(req,{error:'Origen no autorizado.'},403);
    if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json(req,{error:'Formato inválido.'},415);
    let b;try{b=validate(await readLimited(req));}catch(e){return json(req,{error:e.message},400);}
    const now=new Date(), day=now.toISOString().slice(0,10), id=crypto.randomUUID();

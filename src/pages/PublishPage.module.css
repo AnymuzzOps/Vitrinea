@@ -3,3 +3,9 @@
 .formSection{display:grid;gap:14px;min-width:0;margin:0;padding:16px 12px 14px;border:1px solid var(--line);border-radius:12px}.formSection legend{padding:0 6px;font-family:var(--font-display);font-weight:750;font-size:1.08rem}.deliveryChoices{display:grid;gap:8px}.deliveryChoices :global(.checkbox-row){padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);align-items:flex-start}.deliveryChoices small{display:block;font-size:.78rem;color:var(--ink-2);margin-top:2px}
 
 .ready{scroll-margin-top:calc(var(--header-height) + 20px);scroll-margin-bottom:calc(var(--bottom-nav-height) + 24px);border:1px solid var(--line)}
+
+.imageField{display:grid;gap:10px;min-width:0}
+.imageField+.imageField{border-top:1px solid var(--line);padding-top:15px}
+.profilePreview{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.profilePreview img{width:86px;height:86px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:14px;flex:none}
+.profilePreview button{width:auto}

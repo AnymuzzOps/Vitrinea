@@ -129,11 +129,11 @@ export function BusinessPage() {
           </button>
           <div className={styles.heroBody}>
             <div className={styles.titleRow}>
-              <div className={styles.logo} aria-hidden="true">
+              <div className={styles.logo} aria-hidden={!business.logo}>
                 {business.logo ? (
                   <img
                     src={resolveImageSrc(business.logo)}
-                    alt=""
+                    alt={`Logo de ${business.name}`}
                     loading="lazy"
                     decoding="async"
                     width={64}

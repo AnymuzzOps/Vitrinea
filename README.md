@@ -1,12 +1,12 @@
 # Vitrinea · Directorio público
 
-[**Abrir Vitrinea**](https://anymuzzops.github.io/Vitrinea/)
+[**Abrir Vitrinea Chile**](https://vitrineachile.pages.dev/) · [Versión de respaldo](https://anymuzzops.github.io/Vitrinea/)
 
 Vitrina de emprendimientos de Chile. La edición inaugural contiene diez espacios destacados, iniciando con BCM IA. Los espacios libres se muestran como disponibles, no como negocios simulados. No se cobran inscripciones, espacios, ni comisiones en esta etapa.
 
 ## Publicaciones reales
 
-- [Inscribir emprendimiento](https://anymuzzops.github.io/Vitrinea/#/publicar): completa el perfil público de Instagram, nombre, categoría, ubicación, descripción, horarios y condiciones de entrega. El sitio web acepta dominios sin escribir https://. Adjunta una imagen de tu galería (se convierte a JPEG y se comprime en el dispositivo) o usa un enlace HTTPS autorizado.
+- [Inscribir emprendimiento](https://anymuzzops.github.io/Vitrinea/#/publicar): completa el perfil público de Instagram, nombre, categoría, ubicación, descripción, horarios y condiciones de entrega. El sitio web acepta dominios sin escribir https://. Adjunta el logo/foto de perfil y la portada de forma independiente (se convierten a JPEG y se comprimen en el dispositivo), o usa enlaces HTTPS autorizados.
 - Pulsa **Enviar mi postulación**. No necesitas GitHub, registro de Vitrinea o contraseña de Instagram. El comprobante confirma recepción en la base de datos, no publicación.
 - [Administrar solicitudes](https://vitrinea-publicaciones.spunkydrive.chatgpt.site/admin): el propietario ingresa con su cuenta ChatGPT, revisa el negocio, y aprueba o rechaza. Al aprobar, la ficha pasa al catálogo público sin reconstruir GitHub Pages.
 - Los primeros diez negocios destacados ocupan el escaparate; el resto aparece en Explorar. Los espacios vacíos jamás simulan negocios.

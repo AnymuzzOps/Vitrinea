@@ -30,3 +30,7 @@ Si al importar Git el panel muestra "Configura tu proyecto Worker", usa esta alt
 - Compilaciones de vista previa: puedes desactivarlas durante el lanzamiento.
 
 La dirección será un subdominio `workers.dev` de tu cuenta. Comparte la dirección real para habilitar la API de publicaciones. [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/).
+
+## Dominio de producción activado
+
+El proyecto utiliza `https://vitrineachile.pages.dev/`. La API autoriza tanto ese origen como la versión existente de GitHub Pages; ambos consultan las mismas fichas y solicitudes en D1.
