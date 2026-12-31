@@ -1,5 +1,6 @@
 import type { DeliveryMethod, DeliveryStatus } from '../types';
-export const PUBLICATIONS_ORIGIN = 'https://vitrinea-publicaciones.spunkydrive.chatgpt.site';
+// Se puede apuntar a un Worker propio mediante una variable de compilación.
+export const PUBLICATIONS_ORIGIN = (import.meta.env.VITE_PUBLICATIONS_ORIGIN?.trim() || 'https://vitrinea-publicaciones.spunkydrive.chatgpt.site').replace(/\/+$/, '');
 export const PUBLICATIONS_ADMIN = PUBLICATIONS_ORIGIN + '/admin';
 export interface CatalogEntry {
  handle:string; name:string; tagline:string; description:string; primaryCategory:string; regionId:string; commune:string;

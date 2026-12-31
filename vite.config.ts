@@ -14,6 +14,9 @@ export function resolveBasePath(env: NodeJS.ProcessEnv = process.env): string {
     return `/${override.replace(/^\/+|\/+$/g, '')}/`;
   }
 
+  // Cloudflare Pages publica en la raíz de su subdominio.
+  if (env.CF_PAGES === '1') return '/';
+
   const repo = env.GITHUB_REPOSITORY?.split('/')[1];
   if (env.GITHUB_ACTIONS === 'true' && repo) {
     if (repo.toLowerCase().endsWith('.github.io')) return '/';

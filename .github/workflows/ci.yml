@@ -37,3 +37,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Validar compilación Cloudflare Pages (raíz)
+        run: |
+          CF_PAGES=1 npm run build
+          test -f dist/index.html
+          grep -q 'src="/assets/' dist/index.html
+          ! grep -q 'src="/Vitrinea/assets/' dist/index.html
