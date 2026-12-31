@@ -55,8 +55,12 @@ describe('iconografía propia de Vitrinea', () => {
     window.location.hash='#/';
     const {container}=render(<AppProvider initialState={createInitialState()}><App/></AppProvider>);
     const nav=await screen.findByRole('navigation',{name:'Navegación principal'});
-    expect(within(nav).getByRole('link',{name:'Inicio'}).querySelector('svg')).toHaveAttribute('data-vitrinea-icon','home');
-    expect(within(nav).getByRole('link',{name:'Explorar'}).querySelector('svg')).toHaveAttribute('data-vitrinea-icon','compass');
+    expect(within(nav).getByRole('link',{name:'Regiones'})).toHaveAttribute('href','#/?seccion=regiones');
+    const mobile=screen.getByRole('navigation',{name:'Navegación móvil'});
+    expect(within(mobile).getByRole('link',{name:'Inicio'}).querySelector('svg')).toHaveAttribute('data-vitrinea-icon','home');
+    expect(within(mobile).getByRole('link',{name:'Explorar'}).querySelector('svg')).toHaveAttribute('data-vitrinea-icon','compass');
+    expect(container.querySelector('[data-vitrinea-icon="map-pin"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-vitrinea-icon="arrow-right"]')).toBeInTheDocument();
     expect(container.querySelector('[data-vitrinea-icon="search"]')).toBeInTheDocument();
     expect(container.querySelector('svg.lucide')).not.toBeInTheDocument();
   });
