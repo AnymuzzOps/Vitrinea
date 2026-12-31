@@ -157,7 +157,7 @@ export function BusinessWizardPage() {
     return (
       <div className={`container ${styles.page}`}>
         <header className={styles.head}>
-          <span className={styles.kicker}>Editor de vitrina</span>
+          
           <h1 className={styles.title}>Inicia sesión para crear tu vitrina</h1>
         </header>
         <div className={styles.guest}>
@@ -483,7 +483,7 @@ export function BusinessWizardPage() {
   return (
     <div className={`container ${styles.page}`}>
       <header className={styles.head}>
-        <span className={styles.kicker}>{editable ? 'Editar vitrina' : 'Nueva vitrina'}</span>
+        
         <h1 className={styles.title}>{editable ? `Editar ${editable.name}` : 'Crea tu vitrina paso a paso'}</h1>
         <p className={styles.subtitle}>
           Completa la información de tu emprendimiento. Puedes volver a editar todo lo que quieras después.

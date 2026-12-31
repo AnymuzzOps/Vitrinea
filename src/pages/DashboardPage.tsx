@@ -273,7 +273,7 @@ export function DashboardPage() {
     return (
       <div className={`container ${styles.page}`}>
         <header>
-          <span className={styles.kicker}>Panel de emprendedores</span>
+          
           <h1 className={styles.title}>Tu vitrina, tus reglas</h1>
         </header>
         <div className={styles.guest}>
@@ -321,7 +321,7 @@ export function DashboardPage() {
     <div className={`container ${styles.page}`}>
       <header className={styles.head}>
         <div>
-          <span className={styles.kicker}>Panel de emprendedores</span>
+          
           <h1 className={styles.title}>Hola, {currentUser.name.split(' ')[0]}</h1>
           <p className={styles.subtitle}>
             Gestiona tus vitrinas, productos y ofertas. Los cambios se guardan en este navegador al instante.

@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useRef, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Image, Camera, ShieldCheck, Store } from '../components/ui/VitrineaIcons';
+import { CheckCircle2, Image, Camera, ShieldCheck } from '../components/ui/VitrineaIcons';
 import { DELIVERY_OPTIONS } from '../config/labels';
 import { CATEGORIES } from '../config/categories';
 import { REGIONS, ONLINE_REGION, getRegion } from '../config/chile';
@@ -81,7 +81,7 @@ export function PublishPage() {
   }
   return <div className={'container '+styles.page}>
     <section className={styles.intro}>
-      <span className={styles.kicker}><Store size={17}/> Inscripción gratuita</span>
+      
       <h1>Tu emprendimiento merece una vitrina.</h1>
       <p>Ingresa tu Instagram, agrega tu logo y una portada, y cuenta qué haces. Envía tus datos directamente desde Vitrinea. Tu ficha será visible para todos después de la revisión.</p>
       <div className={styles.assurances}><span><ShieldCheck size={18}/> Sin contraseña de Instagram</span><span><CheckCircle2 size={18}/> Gratis en esta primera etapa</span></div>

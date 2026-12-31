@@ -15,6 +15,14 @@ try{
   let sent; await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/submissions',r=>{sent=r.request().postDataJSON();return r.fulfill({status:201,json:{id:'local-smoke-receipt',status:'pending'},headers:{'Access-Control-Allow-Origin':'*'}})});
   await page.goto(base);
   await page.getByRole('heading',{name:/Lo bueno está/}).waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.locator('#hero em').count(),0);
+  assert.match(await page.locator('#hero').evaluate(el=>getComputedStyle(el).fontFamily),/Alegreya/);
+  assert.match(await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily),/Atkinson Hyperlegible Next/);
+  const work=page.getByRole('link',{name:'Ver trabajo publicado de BCM IA'});
+  if(width>=900){await work.waitFor();await page.waitForFunction(()=>{const img=document.querySelector('img[alt="Trabajo del portafolio de BCM IA"]');return img&&img.complete&&img.naturalWidth>0});}
+  assert.equal(await page.getByRole('button',{name:'Buscar',exact:true}).evaluate(el=>getComputedStyle(el).boxShadow),'none');
+  assert.equal(await page.getByRole('heading',{name:'¿Qué ocurre después de inscribirte?'}).count(),1);
   const freeCta=page.getByRole('link',{name:'Publica gratis',exact:true});assert.equal(await freeCta.getAttribute('href'),'#/publicar');assert.ok(await freeCta.isVisible());const ctaBounds=await freeCta.boundingBox();assert.ok(ctaBounds.y+ctaBounds.height<=height-50);
   const brand=page.getByRole('link',{name:'Vitrinea — Inicio'});assert.equal(await brand.count(),1);const mark=await brand.locator('span').first().evaluate(el=>getComputedStyle(el).backgroundImage);assert.match(mark,/vitrinea-brand/);
   const gallery=page.locator('[aria-label="Diez espacios de exposición"]');

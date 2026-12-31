@@ -75,7 +75,7 @@ export function AuthPage() {
     <div className={`container ${styles.page}`}>
       <section className={styles.card} aria-labelledby="auth-title">
         <div>
-          <span className={styles.kicker}>Cuenta Vitrinea</span>
+          
           <h1 id="auth-title" className={styles.title}>
             {mode === 'login' ? 'Entra a tu cuenta' : 'Crea tu cuenta gratis'}
           </h1>

@@ -165,7 +165,9 @@
 
 .stockOptionActive {
   border-color: var(--brand-solid);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-solid) 18%, transparent);
+  outline: 2px solid var(--brand-solid);
+  outline-offset: 1px;
+  box-shadow: none;
 }
 
 .stockImg {
