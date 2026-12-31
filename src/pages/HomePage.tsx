@@ -19,7 +19,6 @@ export function HomePage() {
   const visibleBusinesses = useMemo(()=>state.businesses.filter(b=>!b.isDemo),[state.businesses]);
   const featured = useMemo(() => [...visibleBusinesses].filter(b=>b.featured).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(0,SLOTS),[visibleBusinesses]);
   const slots = Array.from({length:SLOTS},(_,i)=>featured[i]??null);
-  const workSample = featured.find(b=>b.gallery?.length>0);
   const regionCounts = useMemo(()=>countBusinessesByRegion(visibleBusinesses),[visibleBusinesses]);
   const regionsSorted = useMemo(()=>[...REGIONS].sort((a,b)=>(regionCounts[b.id]??0)-(regionCounts[a.id]??0)||a.name.localeCompare(b.name,'es')),[regionCounts]);
   function handleSearch(event:FormEvent<HTMLFormElement>){
@@ -32,7 +31,6 @@ export function HomePage() {
           <h1 id="hero" className={styles.heroTitle}>Lo bueno está cerca de ti.</h1>
           <div className={styles.heroText}><span>Encuentra negocios por rubro y comuna de Chile.</span><Link to="/publicar" className={styles.heroFree}>Publica gratis <ArrowRight size={14} aria-hidden="true"/></Link></div>
         </div>
-        {workSample&&<Link to={'/vitrina/'+workSample.slug} className={styles.workProof} aria-label={'Ver trabajo publicado de '+workSample.name}><img src={resolveImageSrc(workSample.gallery[0])} alt={'Trabajo del portafolio de '+workSample.name} decoding="async" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}}/><span><small>Trabajo publicado</small><strong>{workSample.name}</strong></span></Link>}
       </div>
       <div className={styles.cabinet}>
         <div className={styles.cabinetCornice}><span>La vitrina</span><span>{String(featured.length).padStart(2,'0')} / 10</span></div>
