@@ -342,3 +342,26 @@
 /* Acceso de propietario: discreto, legible y siempre detrás de autenticación. */
 .footerAdmin{display:inline-flex;align-items:center;margin-top:9px;padding:4px 0;min-height:28px;color:var(--ink-3);font-size:.72rem;font-weight:500;text-decoration:none}
 .footerAdmin:hover,.footerAdmin:focus-visible{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+
+/* Navegación editorial, marca oficial y acciones existentes. */
+.header{background:var(--bg);backdrop-filter:none}
+.publishLong,.publishCta svg{display:none}
+.publishShort{display:inline}
+.navLink{border-radius:8px}
+.navActive{background:transparent;color:var(--brand-ink);font-weight:800}
+.navLink:hover{background:var(--surface-2);color:var(--brand-ink)}
+.footer{background:var(--surface-2)}
+.footerCol h3{font-family:var(--font-body);font-size:.8rem;color:var(--brand-ink)}
+.footerNote{font-size:.85rem}
+@media(min-width:900px){
+ .headerInner{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px}
+ .headerInner>.logo{justify-self:start}
+ .nav{margin-left:0;gap:7px;justify-self:center}
+ .navLink{padding-inline:14px;min-height:44px;font-size:1rem}
+ .actions{justify-self:end;margin-left:0;gap:5px}
+ .publishLong,.publishCta svg{display:inline-flex}
+ .publishShort{display:none}
+ .publishCta{min-height:44px;padding-inline:15px}
+ .footerGrid{grid-template-columns:1.1fr 1fr;gap:36px}
+ .footerBrand p{max-width:43ch}
+}

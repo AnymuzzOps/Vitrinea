@@ -154,3 +154,13 @@
 .title{overflow-wrap:anywhere}
 
 .updatedStamp{display:flex;align-items:center;gap:5px;color:var(--teal-ink);font-size:.75rem;font-weight:650}.updatedStamp svg{flex:none}
+
+/* Fichas del directorio: imágenes protagonistas, líneas claras y acento de marca. */
+.card{border-radius:11px;box-shadow:none;border-color:var(--line)}
+.body{padding:16px;gap:8px}
+.card:hover{transform:none;box-shadow:none;border-color:var(--brand-solid)}
+.card:hover .media img{transform:none}
+.title{font-size:1.28rem;font-weight:750;line-height:1.2}
+.favBtn{border:1px solid var(--line);border-radius:9px;box-shadow:none}
+.profileImage{border-radius:9px;box-shadow:none}
+.meta{border-top:1px solid var(--line);padding-top:10px}

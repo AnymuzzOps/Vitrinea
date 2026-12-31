@@ -26,9 +26,9 @@ export function FavoritesPage() {
     <div className={`container ${styles.page}`}>
       <header>
         
-        <h1 className={styles.title}>Favoritos y emprendimientos que sigues</h1>
+        <h1 className={styles.title}>Tus vitrinas guardadas</h1>
         <p className={styles.subtitle}>
-          Guarda las vitrinas que te gustan para volver cuando quieras. Todo se conserva en este navegador.
+          Vuelve a los negocios que te gustan y mantén a mano aquellos que sigues. Tus listas se guardan en este navegador.
         </p>
       </header>
 

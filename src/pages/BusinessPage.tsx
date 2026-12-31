@@ -212,7 +212,7 @@ export function BusinessPage() {
         <div className={styles.layout}>
           <div className={styles.main}>
             <section className={styles.section} aria-labelledby="biz-historia">
-              <h2 id="biz-historia">Sobre este emprendimiento</h2>
+              <h2 id="biz-historia">Conoce este negocio</h2>
               <p className={styles.description}>{business.description}</p>
             </section>
 
@@ -271,7 +271,7 @@ export function BusinessPage() {
           </div>
 
           <aside className={styles.side} aria-label="Información de contacto y atención">
-            <h2>Información útil</h2>
+            <h2>Información y contacto</h2>
 
             <div className={styles.sideBlock}>
               <span className={styles.sideLabel}>Horarios</span>

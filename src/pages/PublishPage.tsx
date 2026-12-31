@@ -82,14 +82,14 @@ export function PublishPage() {
   return <div className={'container '+styles.page}>
     <section className={styles.intro}>
       
-      <h1>Tu emprendimiento merece una vitrina.</h1>
-      <p>Ingresa tu Instagram, agrega tu logo y una portada, y cuenta qué haces. Envía tus datos directamente desde Vitrinea. Tu ficha será visible para todos después de la revisión.</p>
+      <h1>Tu negocio merece una vitrina.</h1>
+      <p>Muéstrale a Chile lo que haces. Completa tu ficha con tu Instagram, logo y portada, y la revisaremos antes de publicarla en el directorio. No necesitas crear una cuenta.</p>
       <div className={styles.assurances}><span><ShieldCheck size={18}/> Sin contraseña de Instagram</span><span><CheckCircle2 size={18}/> Gratis en esta primera etapa</span></div>
     </section>
     <div className={styles.layout}>
       <form className={styles.form} onSubmit={submit}>
         <h2>Datos públicos</h2>
-        <div className={styles.updateNotice} role="note"><b>¿Ya tienes una vitrina?</b><p>Usa el mismo usuario de Instagram para actualizarla. Cuando un administrador apruebe la nueva postulación, los datos de la ficha existente se reemplazarán y no se creará otra. Las imágenes que no reemplaces se conservan.</p></div>
+        <div className={styles.updateNotice} role="note"><b>¿Ya tienes una vitrina?</b><p>Usa el mismo Instagram para enviarnos una actualización. Al aprobarla, la ficha existente se actualizará sin duplicarse. Si no reemplazas una imagen, se conservará.</p></div>
         <label style={{position:'absolute',left:'-10000px'}} aria-hidden="true">Dejar vacío<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={e=>setHoneypot(e.target.value)}/></label>
         <label className="field"><span className="field-label"><Camera size={16}/> Perfil de Instagram</span><input className="input" placeholder="@mi.emprendimiento o enlace del perfil" value={instagram} onChange={e=>{setInstagram(e.target.value);setReceipt('')}} required maxLength={200}/>{handle&&<small className="field-hint">Perfil: @{handle}</small>}</label>
         {duplicate&&<div className={styles.duplicateNotice} role="note"><strong>Encontramos la ficha de {duplicate.name}.</strong><p>Esta solicitud actualizará su información cuando se apruebe.</p></div>}

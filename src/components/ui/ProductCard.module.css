@@ -104,3 +104,9 @@
 .soldOut {
   opacity: 0.72;
 }
+
+/* Fichas del directorio: imágenes protagonistas, líneas claras y acento de marca. */
+.card{border-radius:11px;box-shadow:none;border-color:var(--line)}
+.body{padding:16px;gap:8px}
+.name{font-size:1.18rem;line-height:1.2}
+.kind{letter-spacing:.025em;color:var(--ink-2)}

@@ -38,6 +38,26 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Validar navegación y diseño en Chromium antes de integrar
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --no-save --package-lock=false playwright@1.66.1
+          export CHROME="$(command -v google-chrome)"
+          test -x "$CHROME"
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/Vitrinea/ >/dev/null
+          node scripts/smoke.mjs http://127.0.0.1:4173/Vitrinea/
+
+      - name: Capturas de la revisión visual
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitrinea-preview-capturas
+          path: evidencias/
+          if-no-files-found: ignore
+
       - name: Validar compilación Cloudflare Pages (raíz)
         run: |
           CF_PAGES=1 npm run build

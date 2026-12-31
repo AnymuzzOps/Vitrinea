@@ -13,3 +13,20 @@
 .updateNotice,.duplicateNotice{padding:12px 14px;border-radius:12px;background:var(--teal-soft);color:var(--teal-ink);border:1px solid var(--line);display:grid;gap:5px;font-size:.86rem;line-height:1.45}
 .updateNotice p,.duplicateNotice p{color:var(--ink-2);font-size:.84rem;margin:0}
 .duplicateNotice{background:var(--sun-soft);color:var(--sun-ink)}
+
+.page{padding-top:clamp(26px,4vw,48px);gap:28px}
+.intro{max-width:100%;gap:12px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.intro h1{max-width:18ch;font-size:clamp(2.15rem,5vw,3.7rem);line-height:1.06}
+.intro p{max-width:65ch;line-height:1.55}
+.assurances{gap:8px 14px;color:var(--ink-2)}
+.assurances span{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.assurances svg{color:var(--brand-ink)}
+.form,.aside{border-radius:12px;padding:clamp(16px,2.7vw,30px)}
+.form h2{font-size:1.85rem}
+.aside{background:var(--surface-2)}
+.aside .kicker{font-family:var(--font-display);font-size:1.65rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+.aside ol{padding-left:20px;gap:18px}
+.aside li{padding-left:5px}
+.formSection{border-radius:10px}
+.formSection legend{font-size:1.2rem}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px}.aside{position:sticky;top:calc(var(--header-height) + 18px)}}

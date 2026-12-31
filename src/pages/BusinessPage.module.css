@@ -370,3 +370,17 @@
 }
 
 .updatedStamp{display:inline-flex;align-items:center;gap:6px;color:var(--teal-ink);font-size:.8rem;font-weight:650}.updatedStamp svg{flex:none}
+
+.page{padding-top:clamp(20px,3vw,36px);padding-bottom:48px}
+.hero{border-radius:12px;box-shadow:none}
+.heroBody{gap:18px}
+.name{font-size:clamp(1.85rem,4.6vw,3.1rem);line-height:1.1;letter-spacing:0}
+.titleBlock{gap:8px}
+.logo{border-radius:12px;box-shadow:none;border:1px solid var(--line)}
+.section{padding-bottom:24px;border-bottom:1px solid var(--line)}
+.section h2{font-size:clamp(1.55rem,3vw,2.15rem)}
+.side{border-radius:12px;box-shadow:none;padding:22px}
+.side h2{font-size:1.45rem}
+.sideLabel{color:var(--brand-ink)}
+.galleryItem{border-radius:10px}
+.socialLink{border:1px solid var(--line);border-radius:8px}
