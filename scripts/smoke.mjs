@@ -49,7 +49,7 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Explorar overflow '+width);
   await page.unroute('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog');
   await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[{...sent,instagram:'https://www.instagram.com/negocio.real/',createdAt:'2026-12-31T14:00:00.000Z'}]},headers:{'Access-Control-Allow-Origin':'*'}}));
-  await page.goto(base+'#/vitrina/negocio.real');await page.getByRole('heading',{name:'Negocio real',exact:true}).waitFor();
+  await page.goto(base+'#/vitrina/negocio.real');await page.reload();await page.getByRole('heading',{name:'Negocio real',exact:true}).waitFor();
   await page.getByText('Lunes a viernes: 09:00 a 18:00',{exact:true}).waitFor();await page.getByText('Despacho a domicilio',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);await page.close();console.log(width+'x'+height,'px OK')
  }

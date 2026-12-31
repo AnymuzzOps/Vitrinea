@@ -32,10 +32,10 @@ describe('Vitrinea real',()=>{
     fireEvent.change(screen.getByPlaceholderText('Por ejemplo, diseño web para emprendimientos'),{target:{value:'Tienda online'}});
     fireEvent.change(screen.getByPlaceholderText('Cuenta qué ofreces, cómo trabajas y para quién.'),{target:{value:'Productos para tu casa y tu negocio.'}});
     fireEvent.change(screen.getByPlaceholderText('mi-negocio.cl'),{target:{value:'ia-bcm.pages.dev'}});
-    fireEvent.change(screen.getByLabelText('¿Realizas entregas o retiros?'),{target:{value:'physical'}});
+    fireEvent.change(screen.getByLabelText(/¿Realizas entregas o retiros\?/),{target:{value:'physical'}});
     fireEvent.click(screen.getByLabelText(/Despacho a domicilio/));
     fireEvent.change(screen.getByLabelText('Horarios de atención'),{target:{value:'fixed'}});
-    fireEvent.change(screen.getByLabelText('Escribe tu horario'),{target:{value:'Lunes a viernes: 09:00 a 18:00'}});
+    fireEvent.change(screen.getByLabelText(/Escribe tu horario/),{target:{value:'Lunes a viernes: 09:00 a 18:00'}});
     fireEvent.click(screen.getByLabelText(/Autorizo la publicación/));
     fireEvent.click(screen.getByRole('button',{name:'Enviar mi inscripción'}));
     await waitFor(()=>expect(screen.getByText('¡Inscripción recibida!')).toBeInTheDocument());
