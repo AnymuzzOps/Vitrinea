@@ -1,22 +1,12 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { HomePage } from './pages/HomePage';
 import { ExplorePage } from './pages/ExplorePage';
 import { BusinessPage } from './pages/BusinessPage';
 import { FavoritesPage } from './pages/FavoritesPage';
-import { AuthPage } from './pages/AuthPage';
+import { PublishPage } from './pages/PublishPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-
-const DashboardPage = lazy(() =>
-  import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })),
-);
-const BusinessWizardPage = lazy(() =>
-  import('./pages/BusinessWizardPage').then((module) => ({ default: module.BusinessWizardPage })),
-);
-const AccountPage = lazy(() =>
-  import('./pages/AccountPage').then((module) => ({ default: module.AccountPage })),
-);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -43,11 +33,12 @@ export default function App() {
             <Route path="/explorar" element={<ExplorePage />} />
             <Route path="/vitrina/:slug" element={<BusinessPage />} />
             <Route path="/favoritos" element={<FavoritesPage />} />
-            <Route path="/panel" element={<DashboardPage />} />
-            <Route path="/panel/nuevo" element={<BusinessWizardPage />} />
-            <Route path="/panel/editar/:slug" element={<BusinessWizardPage />} />
-            <Route path="/entrar" element={<AuthPage />} />
-            <Route path="/cuenta" element={<AccountPage />} />
+            <Route path="/publicar" element={<PublishPage />} />
+            <Route path="/panel" element={<Navigate to="/publicar" replace />} />
+            <Route path="/panel/nuevo" element={<Navigate to="/publicar" replace />} />
+            <Route path="/panel/editar/:slug" element={<Navigate to="/publicar" replace />} />
+            <Route path="/entrar" element={<Navigate to="/publicar" replace />} />
+            <Route path="/cuenta" element={<Navigate to="/publicar" replace />} />
             <Route path="/inicio" element={<Navigate to="/" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

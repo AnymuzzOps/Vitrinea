@@ -10,7 +10,6 @@ import {
   LayoutDashboard,
   Moon,
   Sun,
-  User,
   X,
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
@@ -26,7 +25,7 @@ function bottomClass({ isActive }: { isActive: boolean }) {
 }
 
 export function AppLayout() {
-  const { state, currentUser, theme, toggleTheme, toasts, dismissToast } = useApp();
+  const { state, theme, toggleTheme, toasts, dismissToast } = useApp();
 
   useEffect(() => {
     if (toasts.length === 0) return;
@@ -69,9 +68,9 @@ export function AppLayout() {
               <Compass size={17} aria-hidden="true" />
               Explorar
             </NavLink>
-            <NavLink to="/panel" className={navClass}>
+            <NavLink to="/publicar" className={navClass}>
               <LayoutDashboard size={17} aria-hidden="true" />
-              Panel
+              Publicar
             </NavLink>
           </nav>
 
@@ -100,16 +99,7 @@ export function AppLayout() {
               )}
             </Link>
 
-            {currentUser ? (
-              <Link to="/cuenta" className={styles.userLink} title="Mi cuenta">
-                <User size={17} aria-hidden="true" />
-                <span>{currentUser.name.split(' ')[0]}</span>
-              </Link>
-            ) : (
-              <Link to="/entrar" className="btn btn-secondary btn-sm">
-                Entrar
-              </Link>
-            )}
+            <Link to="/publicar" className="btn btn-primary btn-sm">Publicar</Link>
           </div>
         </div>
       </header>
@@ -134,16 +124,14 @@ export function AppLayout() {
               <div className={styles.footerCol}>
                 <h3>Explorar</h3>
                 <Link to="/explorar">Todos los emprendimientos</Link>
-                <Link to="/explorar?ofertas=1">Ofertas de la semana</Link>
+                
                 <Link to="/explorar?nuevos=1">Recién llegados</Link>
                 <Link to="/favoritos">Mis favoritos</Link>
               </div>
               <div className={styles.footerCol}>
                 <h3>Emprendedores</h3>
-                <Link to="/panel">Panel de gestión</Link>
-                <Link to="/panel/nuevo">Crear mi vitrina</Link>
-                <Link to="/entrar?modo=registro">Crear cuenta</Link>
-                <Link to="/cuenta">Mi perfil</Link>
+                <Link to="/publicar">Inscribir emprendimiento</Link>
+                <a href="https://github.com/AnymuzzOps/Vitrinea/issues" target="_blank" rel="noopener noreferrer">Gestionar solicitudes</a>
               </div>
             </div>
           </div>
@@ -166,9 +154,9 @@ export function AppLayout() {
           <Heart size={21} aria-hidden="true" />
           Favoritos
         </NavLink>
-        <NavLink to="/panel" className={bottomClass}>
+        <NavLink to="/publicar" className={bottomClass}>
           <LayoutDashboard size={21} aria-hidden="true" />
-          Panel
+          Publicar
         </NavLink>
       </nav>
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appReducer } from './reducer';
-import { createInitialState } from '../data/seed';
+import { createInitialState } from '../test/demoFixtures';
 import type { Product } from '../types';
 
 function createTestProduct(overrides: Partial<Product> = {}): Product {

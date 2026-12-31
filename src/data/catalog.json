@@ -1,0 +1,22 @@
+[
+  {
+    "handle": "ia.bcm",
+    "name": "BCM IA",
+    "tagline": "Diseño y desarrollo web para emprendimientos",
+    "description": "Desarrollo de páginas web y soluciones digitales para negocios. Explora el portafolio BCM OS y las propuestas de tiendas online y sitios de servicios.",
+    "primaryCategory": "servicios",
+    "regionId": "online",
+    "commune": "Atención online",
+    "instagram": "https://www.instagram.com/ia.bcm/",
+    "website": "https://ia-bcm.pages.dev/",
+    "cover": "images/businesses/bcm-ia.jpg",
+    "logo": "images/businesses/bcm-os-512.png",
+    "gallery": [
+      "images/businesses/aurea-desktop.webp",
+      "images/businesses/saltapark-desktop.webp",
+      "images/businesses/sushi-desktop.webp"
+    ],
+    "featured": true,
+    "createdAt": "2026-12-31T14:00:00.000Z"
+  }
+]

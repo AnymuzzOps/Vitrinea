@@ -316,3 +316,7 @@
     transform: none;
   }
 }
+
+@media(max-width:400px){
+ .headerInner{gap:6px;justify-content:space-between;min-width:0}.logo{font-size:1.13rem;gap:5px}.logoMark{width:30px;height:30px;border-radius:9px;font-size:.95rem}.actions{gap:0;margin-left:0;min-width:0}.actions :global(.icon-btn){width:34px;height:38px}.actions :global(.btn){padding-inline:9px;font-size:.78rem;min-height:36px}
+}

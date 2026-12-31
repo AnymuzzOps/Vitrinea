@@ -10,9 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 import { createId } from '../utils/slug';
-import { createInitialState, DEMO_USER } from '../data/seed';
+import { createInitialState } from '../data/seed';
 import { loadState, saveState } from '../services/storage';
-import { isValidLocation } from '../config/chile';
 import type {
   AppState,
   Business,
@@ -23,7 +22,6 @@ import type {
   ToastMessage,
   User,
 } from '../types';
-import { isValidEmail, normalizeEmail } from '../utils/validation';
 import { appReducer, type StatKind } from './reducer';
 
 export type AuthResult = { ok: true } | { ok: false; error: string };
@@ -74,7 +72,6 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const GOOGLE_DEMO_EMAIL = 'sofia.google@vitrinea.example';
 
 function resolveInitialState(provided?: AppState): AppState {
   if (provided) return provided;
@@ -191,120 +188,25 @@ export function AppProvider({ children, initialState }: { children: ReactNode; i
     [state.businesses, state.followed, notify],
   );
 
-  const login = useCallback(
-    (email: string, password: string): AuthResult => {
-      const normalized = normalizeEmail(email);
-      if (!isValidEmail(normalized)) {
-        return { ok: false, error: 'Ingresa un correo electrónico válido.' };
-      }
-      if (typeof password !== 'string' || password.length < 4) {
-        return { ok: false, error: 'Ingresa tu contraseña (mínimo 4 caracteres).' };
-      }
-      const user = state.users.find((item) => item.email === normalized);
-      if (!user) {
-        return { ok: false, error: 'No encontramos una cuenta con ese correo. Puedes crear una en pocos pasos.' };
-      }
-      // La contraseña solo se usa como gesto simulado: nunca se guarda ni se compara con datos almacenados.
-      dispatch({ type: 'LOGIN', userId: user.id });
-      notify(`¡Hola de nuevo, ${user.name.split(' ')[0]}!`);
-      return { ok: true };
-    },
-    [state.users, notify],
-  );
-
-  const loginDemo = useCallback(() => {
-    dispatch({ type: 'LOGIN', userId: DEMO_USER.id });
-    notify('Sesión de demostración iniciada. Puedes explorar el panel de Dulce Faro.');
-  }, [notify]);
-
-  const loginWithGoogle = useCallback((): AuthResult => {
-    const existing = state.users.find((item) => item.email === GOOGLE_DEMO_EMAIL);
-    if (existing) {
-      dispatch({ type: 'LOGIN', userId: existing.id });
-      notify('Continuaste con Google (simulado).');
-      return { ok: true };
-    }
-    const user: User = {
-      id: 'user-google-demo',
-      name: 'Sofía Martínez',
-      email: GOOGLE_DEMO_EMAIL,
-      provider: 'google',
-      regionId: null,
-      commune: null,
-      createdAt: new Date().toISOString(),
-    };
-    dispatch({ type: 'UPSERT_USER', user, makeCurrent: true });
-    notify('Continuaste con Google (simulado). Tu cuenta quedó creada.');
-    return { ok: true };
-  }, [state.users, notify]);
-
-  const register = useCallback(
-    (input: RegisterInput): AuthResult => {
-      const name = input.name.trim();
-      const normalized = normalizeEmail(input.email);
-      if (name.length < 2) return { ok: false, error: 'Ingresa tu nombre (mínimo 2 caracteres).' };
-      if (!isValidEmail(normalized)) return { ok: false, error: 'Ingresa un correo electrónico válido.' };
-      if (typeof input.password !== 'string' || input.password.length < 6) {
-        return { ok: false, error: 'La contraseña debe tener al menos 6 caracteres.' };
-      }
-      if (state.users.some((user) => user.email === normalized)) {
-        return { ok: false, error: 'Ya existe una cuenta con ese correo. Intenta iniciar sesión.' };
-      }
-      const regionId = input.regionId ?? null;
-      const commune = regionId && input.commune && isValidLocation(regionId, input.commune) ? input.commune : null;
-      const user: User = {
-        id: createId('user'),
-        name,
-        email: normalized,
-        provider: 'email',
-        regionId,
-        commune,
-        createdAt: new Date().toISOString(),
-      };
-      dispatch({ type: 'UPSERT_USER', user, makeCurrent: true });
-      if (regionId) dispatch({ type: 'SET_LOCATION', regionId, commune });
-      if (input.interests && input.interests.length > 0) {
-        dispatch({ type: 'SET_INTERESTS', interests: input.interests });
-      }
-      notify(`¡Bienvenida/o a Vitrinea, ${name.split(' ')[0]}!`);
-      return { ok: true };
-    },
-    [state.users, notify],
-  );
-
-  const logout = useCallback(() => {
-    dispatch({ type: 'LOGOUT' });
-    notify('Cerraste sesión. Puedes seguir explorando sin registrarte.', 'info');
-  }, [notify]);
-
-  const updateProfile = useCallback(
-    (input: ProfileInput): AuthResult => {
-      if (!currentUser) return { ok: false, error: 'Debes iniciar sesión.' };
-      const name = input.name.trim();
-      if (name.length < 2) return { ok: false, error: 'Ingresa tu nombre (mínimo 2 caracteres).' };
-      const validRegion =
-        input.regionId && input.commune && isValidLocation(input.regionId, input.commune)
-          ? input.regionId
-          : null;
-      const commune = validRegion ? input.commune : null;
-      dispatch({ type: 'UPSERT_USER', user: { ...currentUser, name, regionId: validRegion, commune } });
-      notify('Tus datos se actualizaron.');
-      return { ok: true };
-    },
-    [currentUser, notify],
-  );
-
-  const saveBusiness = useCallback((business: Business) => dispatch({ type: 'SAVE_BUSINESS', business }), []);
-  const deleteBusiness = useCallback((businessId: string) => dispatch({ type: 'DELETE_BUSINESS', businessId }), []);
-  const saveProduct = useCallback((product: Product) => dispatch({ type: 'SAVE_PRODUCT', product }), []);
-  const deleteProduct = useCallback((productId: string) => dispatch({ type: 'DELETE_PRODUCT', productId }), []);
+  // Authentication and catalogue writes are mediated by GitHub, not a simulated browser session.
+  const authUnavailable = (): AuthResult => ({ ok: false, error: 'La gestión de publicaciones se realiza desde Publicar vitrina con gestión autenticada en GitHub.' });
+  const login = useCallback((_email: string, _password: string): AuthResult => authUnavailable(), []);
+  const loginWithGoogle = useCallback((): AuthResult => authUnavailable(), []);
+  const loginDemo = useCallback(() => notify('El modo de demostración está deshabilitado.', 'info'), [notify]);
+  const register = useCallback((_input: RegisterInput): AuthResult => authUnavailable(), []);
+  const logout = useCallback(() => dispatch({ type: 'LOGOUT' }), []);
+  const updateProfile = useCallback((_input: ProfileInput): AuthResult => authUnavailable(), []);
+  const saveBusiness = useCallback((_business: Business) => notify('Publica desde el formulario de inscripción.', 'info'), [notify]);
+  const deleteBusiness = useCallback((_id: string) => notify('La gestión del catálogo se realiza en GitHub.', 'info'), [notify]);
+  const saveProduct = useCallback((_product: Product) => notify('La gestión del catálogo se realiza en GitHub.', 'info'), [notify]);
+  const deleteProduct = useCallback((_id: string) => notify('La gestión del catálogo se realiza en GitHub.', 'info'), [notify]);
   const recordStat = useCallback(
     (businessId: string, kind: StatKind) => dispatch({ type: 'ADD_STAT', businessId, kind }),
     [],
   );
   const resetData = useCallback(() => {
     dispatch({ type: 'RESET_DATA' });
-    notify('Datos de demostración restablecidos.', 'info');
+    notify('Preferencias restablecidas.', 'info');
   }, [notify]);
 
   const value = useMemo<AppContextValue>(

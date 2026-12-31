@@ -3,76 +3,27 @@ import { clearState, loadState, sanitizeState, saveState } from './storage';
 import { createInitialState } from '../data/seed';
 import { IDENTITY } from '../config/identity';
 
-describe('persistencia en localStorage', () => {
-  it('guarda y recupera el estado correctamente', () => {
-    const state = createInitialState();
-    state.favorites = ['b01', 'b02'];
-    state.followed = ['b03'];
-    state.preferences.theme = 'dark';
-
+describe('catálogo público y preferencias locales',()=>{
+  it('publica BCM IA y no contiene usuarios ni productos ficticios',()=>{
+    const state=createInitialState();
+    expect(state.businesses.some(b=>b.socials.instagram==='https://www.instagram.com/ia.bcm/')).toBe(true);
+    expect(state.businesses.every(b=>!b.isDemo)).toBe(true);
+    expect(state.users).toEqual([]);expect(state.products).toEqual([]);
+  });
+  it('persiste solo preferencias y favoritos; respeta la fuente canónica',()=>{
+    const state=createInitialState();const id=state.businesses[0].id;
+    state.favorites=[id];state.followed=[id];state.preferences.theme='dark';
     expect(saveState(state)).toBe(true);
-    const loaded = loadState();
-    expect(loaded).not.toBeNull();
-    expect(loaded?.favorites).toEqual(['b01', 'b02']);
-    expect(loaded?.followed).toEqual(['b03']);
-    expect(loaded?.preferences.theme).toBe('dark');
-    expect(loaded?.businesses.length).toBeGreaterThan(0);
-    expect(loaded?.businesses.some((business) => business.id === 'b01')).toBe(true);
-    expect(loaded?.products.length).toBeGreaterThan(0);
+    const raw=JSON.parse(localStorage.getItem(IDENTITY.storageKey)!);
+    expect(raw.businesses).toBeUndefined();expect(raw.users).toBeUndefined();
+    expect(loadState()?.favorites).toEqual([id]);expect(loadState()?.preferences.theme).toBe('dark');
   });
-
-  it('devuelve null cuando no existe la clave almacenada', () => {
-    expect(localStorage.getItem(IDENTITY.storageKey)).toBeNull();
-    expect(loadState()).toBeNull();
+  it('ignora negocios, cuentas y filtros inválidos introducidos en el navegador',()=>{
+    const state=sanitizeState({version:IDENTITY.stateVersion,businesses:[{id:'fake'}],users:[{id:'fake'}],favorites:['fake'],preferences:{theme:'bogus'}});
+    expect(state?.businesses.some(b=>b.id==='fake')).toBe(false);expect(state?.users).toEqual([]);expect(state?.favorites).toEqual([]);expect(state?.preferences.theme).toBe('light');
   });
-
-  it('devuelve null ante JSON corrupto sin lanzar errores', () => {
-    localStorage.setItem(IDENTITY.storageKey, '{ esto no es json válido');
-    expect(() => loadState()).not.toThrow();
-    expect(loadState()).toBeNull();
-  });
-
-  it('devuelve null cuando faltan colecciones obligatorias (estado incompleto)', () => {
-    localStorage.setItem(
-      IDENTITY.storageKey,
-      JSON.stringify({ version: IDENTITY.stateVersion, users: [], businesses: [] }),
-    );
-    expect(loadState()).toBeNull();
-    expect(sanitizeState({ version: IDENTITY.stateVersion, businesses: [], products: [], users: [] })).toBeNull();
-  });
-
-  it('un estado sin emprendimientos cae a los datos semilla', () => {
-    const emptyState = {
-      version: IDENTITY.stateVersion,
-      users: [],
-      currentUserId: null,
-      businesses: [],
-      products: [],
-      favorites: [],
-      followed: [],
-      preferences: { regionId: null, commune: null, theme: 'light', interests: [] },
-      stats: {},
-    };
-    localStorage.setItem(IDENTITY.storageKey, JSON.stringify(emptyState));
-    expect(loadState()).toBeNull();
-    expect(createInitialState().businesses.length).toBeGreaterThan(0);
-  });
-
-  it('descarta referencias inválidas y campos desconocidos al sanitizar', () => {
-    const state = createInitialState();
-    const raw = {
-      ...state,
-      favorites: ['b01', 'no-existe'],
-      password: 'no-debe-persistir',
-    };
-    const sanitized = sanitizeState(raw);
-    expect(sanitized?.favorites).toEqual(['b01']);
-    expect(sanitized && 'password' in sanitized).toBe(false);
-  });
-
-  it('clearState elimina la clave almacenada', () => {
-    expect(saveState(createInitialState())).toBe(true);
-    expect(clearState()).toBe(true);
-    expect(localStorage.getItem(IDENTITY.storageKey)).toBeNull();
+  it('maneja localStorage vacío o corrupto',()=>{
+    expect(loadState()).toBeNull();localStorage.setItem(IDENTITY.storageKey,'{mal');expect(loadState()).toBeNull();
+    expect(clearState()).toBe(true);expect(loadState()).toBeNull();
   });
 });

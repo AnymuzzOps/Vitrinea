@@ -1,4 +1,4 @@
-const FALLBACK_IMAGE = 'images/photos/comercio-tienda.webp';
+const FALLBACK_IMAGE = 'images/businesses/placeholder.svg';
 
 /** Convierte una ruta local de `public/` en URL respetando la base de Vite/GitHub Pages. */
 export function resolveImageSrc(src: string | null | undefined): string {

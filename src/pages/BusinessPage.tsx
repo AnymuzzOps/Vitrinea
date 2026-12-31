@@ -12,13 +12,11 @@ import {
   Music2,
   Share2,
   Truck,
-  Users,
 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { getCategory } from '../config/categories';
 import { getRegionName } from '../config/chile';
 import { DELIVERY_LABELS } from '../config/labels';
-import { formatNumber, pluralize } from '../utils/format';
 import { getContrastText, getInitials, resolveImageSrc } from '../utils/images';
 import { buildBusinessInquiryMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import { shareContent } from '../utils/share';
@@ -62,9 +60,6 @@ export function BusinessPage() {
   const category = getCategory(business.primaryCategory);
   const favorite = isFavorite(business.id);
   const followed = isFollowed(business.id);
-  const localStats = state.stats[business.id];
-  const visits = business.stats.visits + (localStats?.visits ?? 0);
-  const contacts = business.stats.contacts + (localStats?.contacts ?? 0);
   const brandText = getContrastText(business.brandColor);
   const waUrl = buildWhatsAppUrl(business.whatsapp, buildBusinessInquiryMessage(business.name));
   const gallery = business.gallery.filter((src) => src && src !== business.cover).slice(0, 6);
@@ -113,6 +108,8 @@ export function BusinessPage() {
           <div className={styles.cover}>
             <img
               src={resolveImageSrc(business.cover)}
+              referrerPolicy="no-referrer"
+              onError={e=>{if(!e.currentTarget.src.endsWith("/images/businesses/placeholder.svg"))e.currentTarget.src=resolveImageSrc("images/businesses/placeholder.svg")}}
               alt={`Portada de ${business.name}`}
               decoding="async"
               width={1200}
@@ -149,18 +146,8 @@ export function BusinessPage() {
             <div className={styles.meta}>
               <span className={styles.metaItem}>
                 <MapPin size={16} aria-hidden="true" />
-                {business.commune}, {getRegionName(business.regionId)}
+                {business.regionId === 'online' ? 'Atención online · Chile' : business.commune + ', ' + getRegionName(business.regionId)}
               </span>
-              <span className={styles.metaItem}>
-                <Users size={16} aria-hidden="true" />
-                {pluralize(visits, 'visita', 'visitas')}
-              </span>
-              {contacts > 0 && (
-                <span className={styles.metaItem}>
-                  <MessageCircle size={16} aria-hidden="true" />
-                  {formatNumber(contacts)} contactos
-                </span>
-              )}
             </div>
 
             <div className={styles.actions}>
@@ -175,17 +162,11 @@ export function BusinessPage() {
                   <MessageCircle size={18} aria-hidden="true" />
                   Contactar por WhatsApp
                 </a>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled
-                  title="Esta vitrina de demostración no tiene un número de WhatsApp real"
-                >
-                  <MessageCircle size={18} aria-hidden="true" />
-                  WhatsApp no disponible
-                </button>
-              )}
+              ) : business.socials.instagram ? (
+                <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-primary" onClick={()=>recordStat(business.id,'contacts')}>
+                  <MessageCircle size={18} aria-hidden="true"/> Contactar por Instagram
+                </a>
+              ) : null}
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -244,7 +225,7 @@ export function BusinessPage() {
                 </div>
               ) : (
                 <p className={styles.description}>
-                  Este emprendimiento aún no ha publicado productos ni servicios en su vitrina.
+                  Consulta productos, servicios y precios directamente con el emprendimiento.
                 </p>
               )}
             </section>
@@ -310,7 +291,7 @@ export function BusinessPage() {
               <div className={styles.sideList}>
                 <span className={styles.sideListItem}>
                   <MapPin size={15} aria-hidden="true" />
-                  {business.commune}, Región de {getRegionName(business.regionId)}
+                  {business.regionId === 'online' ? 'Atención online · Chile' : business.commune + ', Región de ' + getRegionName(business.regionId)}
                 </span>
               </div>
             </div>

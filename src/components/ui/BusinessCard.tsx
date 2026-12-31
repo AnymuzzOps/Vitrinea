@@ -43,6 +43,8 @@ export const BusinessCard = memo(function BusinessCard({ business }: BusinessCar
       >
         <img
           src={resolveImageSrc(business.cover)}
+          referrerPolicy="no-referrer"
+          onError={e=>{if(!e.currentTarget.src.endsWith("/images/businesses/placeholder.svg"))e.currentTarget.src=resolveImageSrc("images/businesses/placeholder.svg")}}
           alt=""
           loading="lazy"
           decoding="async"
@@ -95,7 +97,7 @@ export const BusinessCard = memo(function BusinessCard({ business }: BusinessCar
         <div className={styles.meta}>
           <span className={styles.metaItem}>
             <MapPin size={14} aria-hidden="true" />
-            {business.commune}, {getRegionName(business.regionId)}
+            {business.regionId === 'online' ? 'Atención online · Chile' : business.commune + ', ' + getRegionName(business.regionId)}
           </span>
           {business.stats.favorites > 0 && (
             <span className={styles.metaItem}>

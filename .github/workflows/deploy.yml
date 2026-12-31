@@ -43,6 +43,28 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Pruebas de administración de catálogo
+        run: node --experimental-strip-types --test scripts/catalog-admin.test.mjs
+
+      - name: Validar en navegador de escritorio y móvil
+        run: |
+          npm install --no-save --package-lock=false playwright@1.66.1
+          export CHROME="$(command -v google-chrome)"
+          test -x "$CHROME"
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/Vitrinea/ >/dev/null
+          node scripts/smoke.mjs http://127.0.0.1:4173/Vitrinea/
+
+      - name: Evidencias
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vitrinea-capturas
+          path: .evidencias/
+          if-no-files-found: warn
+
       - name: Subir artefacto de Pages
         uses: actions/upload-pages-artifact@v3
         with:
@@ -59,3 +81,10 @@ jobs:
       - name: Deploy a GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verificar sitio publicado
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --location --retry 12 --retry-all-errors --retry-delay 5 "$PAGE_URL" -o /tmp/vitrinea-live.html
+          grep -q 'Vitrinea' /tmp/vitrinea-live.html

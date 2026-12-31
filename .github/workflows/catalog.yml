@@ -1,0 +1,51 @@
+name: Publicar inscripción autorizada
+on:
+  issues:
+    types: [opened, labeled]
+permissions:
+  contents: write
+  actions: write
+  issues: write
+concurrency:
+  group: vitrinea-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    # Every issue body is untrusted data. No code or credentials are taken from it.
+    if: >-
+      startsWith(github.event.issue.title, 'Vitrinea: ') &&
+      github.actor == github.repository_owner &&
+      ((github.event.action == 'opened' && github.event.issue.user.login == github.repository_owner) ||
+      (github.event.action == 'labeled' && github.event.label.name == 'publicar-vitrina'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate catalog and authorization
+        run: |
+          node --experimental-strip-types --test scripts/catalog-admin.test.mjs
+          node --experimental-strip-types scripts/catalog-admin.mjs
+      - name: Commit approved changes and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          git config user.name 'vitrinea[bot]'
+          git config user.email 'vitrinea[bot]@users.noreply.github.com'
+          git add src/data/catalog.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publicar inscripción autorizada #$ISSUE"
+            git push origin HEAD:main
+          fi
+          gh workflow run deploy.yml --ref main
+          gh issue comment "$ISSUE" --body "Ficha incorporada al catálogo. El despliegue de GitHub Pages se ha solicitado; estará disponible cuando termine el flujo de publicación."
+      - name: Report validation error
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE" --body "No se completó la publicación. Revisa los datos del formulario y el registro de GitHub Actions antes de reintentar."

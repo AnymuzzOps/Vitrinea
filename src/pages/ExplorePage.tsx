@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { CATEGORIES, getCategory } from '../config/categories';
-import { REGIONS, getRegion, getRegionName } from '../config/chile';
+import { ONLINE_REGION, REGIONS, getRegion, getRegionName } from '../config/chile';
 import { DELIVERY_LABELS, DELIVERY_OPTIONS } from '../config/labels';
 import type { ExploreFilters } from '../types';
 import {
@@ -155,7 +155,7 @@ export function ExplorePage() {
               onChange={(event) => update({ regionId: event.target.value })}
             >
               <option value="">Todo Chile</option>
-              {REGIONS.map((item) => (
+              {[ONLINE_REGION, ...REGIONS].map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
                 </option>

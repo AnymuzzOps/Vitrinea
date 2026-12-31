@@ -7,7 +7,7 @@ import {
   filtersToSearchParams,
   hasActiveFilters,
 } from './search';
-import { SEED_BUSINESSES, SEED_PRODUCTS } from '../data/seed';
+import { SEED_BUSINESSES, SEED_PRODUCTS } from '../test/demoFixtures';
 import type { ExploreFilters } from '../types';
 
 describe('filtersFromParams', () => {

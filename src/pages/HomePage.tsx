@@ -1,293 +1,62 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, Search, Store } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Instagram, MapPin, Plus, Search, Store } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { CAMPAIGNS } from '../config/campaigns';
-import { CATEGORIES } from '../config/categories';
-import { REGIONS } from '../config/chile';
+import { CATEGORIES, getCategory } from '../config/categories';
+import { REGIONS, getRegionName } from '../config/chile';
 import { countBusinessesByRegion } from '../utils/search';
 import { resolveImageSrc } from '../utils/images';
-import { pluralize } from '../utils/format';
 import { CategoryIcon } from '../components/ui/CategoryIcon';
-import { BusinessCard } from '../components/ui/BusinessCard';
-import { ProductCard } from '../components/ui/ProductCard';
+import { FALLBACK_COVER } from '../data/seed';
 import styles from './HomePage.module.css';
 
-const TONE_CLASS: Record<string, string> = {
-  brand: styles.heroToneBrand ?? '',
-  sun: styles.heroToneSun ?? '',
-  teal: styles.heroToneTeal ?? '',
-};
-
+const SLOTS = 10;
 export function HomePage() {
   const { state } = useApp();
   const navigate = useNavigate();
-  const [campaignIndex, setCampaignIndex] = useState(0);
   const [query, setQuery] = useState('');
-
-  const campaign = CAMPAIGNS[campaignIndex] ?? CAMPAIGNS[0];
-
-  const featured = useMemo(() => {
-    const sorted = [...state.businesses].sort((a, b) => {
-      if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return b.stats.visits - a.stats.visits;
-    });
-    return sorted.slice(0, 8);
-  }, [state.businesses]);
-
-  const offerProducts = useMemo(() => {
-    return state.products
-      .filter((product) => typeof product.offerPrice === 'number' && product.offerPrice < product.price)
-      .slice(0, 4);
-  }, [state.products]);
-
-  const regionCounts = useMemo(() => countBusinessesByRegion(state.businesses), [state.businesses]);
-  const regionsSorted = useMemo(
-    () =>
-      [...REGIONS].sort((a, b) => {
-        const diff = (regionCounts[b.id] ?? 0) - (regionCounts[a.id] ?? 0);
-        return diff !== 0 ? diff : a.name.localeCompare(b.name, 'es');
-      }),
-    [regionCounts],
-  );
-
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = query.trim();
-    navigate(trimmed ? `/explorar?q=${encodeURIComponent(trimmed)}` : '/explorar');
+  const visibleBusinesses = useMemo(()=>state.businesses.filter(b=>!b.isDemo),[state.businesses]);
+  const featured = useMemo(() => [...visibleBusinesses].filter(b=>b.featured).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(0,SLOTS),[visibleBusinesses]);
+  const slots = Array.from({length:SLOTS},(_,i)=>featured[i]??null);
+  const regionCounts = useMemo(()=>countBusinessesByRegion(visibleBusinesses),[visibleBusinesses]);
+  const regionsSorted = useMemo(()=>[...REGIONS].sort((a,b)=>(regionCounts[b.id]??0)-(regionCounts[a.id]??0)||a.name.localeCompare(b.name,'es')),[regionCounts]);
+  function handleSearch(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();const q=query.trim();navigate(q?'/explorar?q='+encodeURIComponent(q):'/explorar');
   }
-
-  function goToCampaign(index: number) {
-    if (CAMPAIGNS.length === 0) return;
-    const next = (index + CAMPAIGNS.length) % CAMPAIGNS.length;
-    setCampaignIndex(next);
-  }
-
-  return (
-    <div className={`container ${styles.page}`}>
-      <section className={`${styles.hero} ${TONE_CLASS[campaign.tone] ?? ''}`} aria-label="Destacados">
-        <div className={styles.heroContent}>
-          <span className={styles.eyebrow}>
-            <Store size={13} aria-hidden="true" />
-            {campaign.eyebrow}
-          </span>
-          <h1 className={styles.heroTitle}>{campaign.title}</h1>
-          <p className={styles.heroText}>{campaign.description}</p>
-
-          <div className={styles.heroActions}>
-            <Link to={campaign.ctaTo} className={`btn btn-lg ${styles.heroCta}`}>
-              {campaign.ctaLabel}
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <span className={styles.heroNote}>{campaign.note}</span>
-
-          <div className={styles.heroControls}>
-            <button
-              type="button"
-              className={styles.heroArrow}
-              onClick={() => goToCampaign(campaignIndex - 1)}
-              aria-label="Campaña anterior"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-            <div className={styles.heroDots}>
-              {CAMPAIGNS.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={
-                    index === campaignIndex ? `${styles.heroDot} ${styles.heroDotActive}` : styles.heroDot
-                  }
-                  onClick={() => setCampaignIndex(index)}
-                  aria-label={`Ver campaña ${index + 1}: ${item.eyebrow}`}
-                  aria-current={index === campaignIndex ? 'true' : undefined}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className={styles.heroArrow}
-              onClick={() => goToCampaign(campaignIndex + 1)}
-              aria-label="Campaña siguiente"
-            >
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          </div>
+  return <div className={'container '+styles.page}>
+    <section className={styles.exhibition} aria-labelledby="hero">
+      <div className={styles.exhibitionHeader}>
+        <div className={styles.heroTextBlock}>
+          <span className={styles.edition}><span className={styles.liveDot}/> Edición inaugural · Chile</span>
+          <h1 id="hero" className={styles.heroTitle}>Lo bueno está<br/> <em>cerca de ti.</em></h1>
+          <p className={styles.heroText}>Descubre negocios reales, conoce sus historias y conecta directamente con quienes los hacen posibles.</p>
+          <div className={styles.heroActions}><Link to="/explorar" className="btn btn-primary">Explorar <ArrowRight size={18}/></Link><Link to="/publicar" className="btn btn-secondary">Exponer gratis <Plus size={18}/></Link></div>
         </div>
-
-        <div className={styles.heroMedia}>
-          <img
-            src={resolveImageSrc(campaign.image)}
-            alt={campaign.imageAlt}
-            decoding="async"
-            width={720}
-            height={520}
-          />
+        <div className={styles.heroAside}>
+          <span><Store size={22}/> LA VITRINA</span><b>{String(featured.length).padStart(2,'0')}<small> / {SLOTS}</small></b><p>Espacios destacados en esta edición.<br/>Inscripción gratuita de lanzamiento.</p>
         </div>
-      </section>
-
-      <section className={styles.searchWrap} aria-label="Buscar en Vitrinea">
-        <form className={styles.searchBar} onSubmit={handleSearch} role="search">
-          <label htmlFor="home-search" className="sr-only">
-            Buscar emprendimientos, productos o servicios
-          </label>
-          <input
-            id="home-search"
-            type="search"
-            placeholder="Busca por producto, oficio, comuna o emprendimiento…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          <button type="submit" className="btn btn-primary">
-            <Search size={18} aria-hidden="true" />
-            Buscar
-          </button>
-        </form>
-        <p className={styles.searchHint}>
-          {pluralize(state.businesses.length, 'emprendimiento publicado', 'emprendimientos publicados')} en las 16
-          regiones de Chile.
-        </p>
-      </section>
-
-      <section className={styles.section} aria-labelledby="home-categorias">
-        <div className={styles.sectionHead}>
-          <div>
-            <span className={styles.sectionKicker}>Explora por rubro</span>
-            <h2 id="home-categorias" className={styles.sectionTitle}>
-              ¿Qué estás buscando hoy?
-            </h2>
-          </div>
-          <Link to="/explorar" className={styles.viewAll}>
-            Ver todo
-            <ArrowRight size={16} aria-hidden="true" />
+      </div>
+      <div className={styles.galleryHeader}><h2>En exposición</h2><span>DESCUBRE · CONECTA · APOYA</span></div>
+      <div className={styles.exhibitionGrid} aria-label="Diez espacios de exposición">
+        {slots.map((business,i)=>business?<article className={styles.exhibitCard} key={business.id}>
+          <Link to={'/vitrina/'+business.slug} className={styles.exhibitImage} aria-label={'Ver vitrina de '+business.name}>
+            <img src={resolveImageSrc(business.cover)} alt={'Portada de '+business.name} loading={i===0?'eager':'lazy'} decoding="async" referrerPolicy="no-referrer" onError={e=>{if(!e.currentTarget.src.endsWith('/images/businesses/placeholder.svg'))e.currentTarget.src=resolveImageSrc(FALLBACK_COVER)}}/>
+            <span className={styles.exhibitNo}>N.º {String(i+1).padStart(2,'0')}</span>
           </Link>
-        </div>
-
-        <div className={styles.categoryGrid}>
-          {CATEGORIES.map((category) => (
-            <Link
-              key={category.id}
-              to={`/explorar?categoria=${category.id}`}
-              className={styles.categoryCard}
-            >
-              <span
-                className={styles.categoryIcon}
-                style={{ background: category.soft, color: category.color }}
-                aria-hidden="true"
-              >
-                <CategoryIcon categoryId={category.id} size={20} />
-              </span>
-              <span className={styles.categoryName}>{category.shortName}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.section} aria-labelledby="home-destacados">
-        <div className={styles.sectionHead}>
-          <div>
-            <span className={styles.sectionKicker}>Selección de la semana</span>
-            <h2 id="home-destacados" className={styles.sectionTitle}>
-              Emprendimientos destacados
-            </h2>
-            <p className={styles.sectionSub}>
-              Vitrinas con historia propia, atendidas por sus dueños y dueñas en cada rincón de Chile.
-            </p>
-          </div>
-          <Link to="/explorar" className={styles.viewAll}>
-            Explorar todos
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-
-        {featured.length > 0 ? (
-          <div className={styles.cardGrid}>
-            {featured.map((business) => (
-              <BusinessCard key={business.id} business={business} />
-            ))}
-          </div>
-        ) : (
-          <p className={styles.emptyNote}>Todavía no hay emprendimientos publicados.</p>
-        )}
-      </section>
-
-      {offerProducts.length > 0 && (
-        <section className={styles.section} aria-labelledby="home-ofertas">
-          <div className={styles.sectionHead}>
-            <div>
-              <span className={styles.sectionKicker}>Precios especiales</span>
-              <h2 id="home-ofertas" className={styles.sectionTitle}>
-                Ofertas cerca de ti
-              </h2>
-            </div>
-            <Link to="/explorar?ofertas=1" className={styles.viewAll}>
-              Ver todas las ofertas
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className={styles.cardGrid}>
-            {offerProducts.map((product) => {
-              const business = state.businesses.find((item) => item.id === product.businessId);
-              if (!business) return null;
-              return <ProductCard key={product.id} product={product} business={business} />;
-            })}
-          </div>
-        </section>
-      )}
-
-      <section className={styles.section} aria-labelledby="home-regiones">
-        <div className={styles.sectionHead}>
-          <div>
-            <span className={styles.sectionKicker}>Chile de punta a punta</span>
-            <h2 id="home-regiones" className={styles.sectionTitle}>
-              Recorre por región
-            </h2>
-            <p className={styles.sectionSub}>
-              Desde Arica y Parinacota hasta Magallanes: elige una región para descubrir lo que se hace allí.
-            </p>
-          </div>
-        </div>
-
-        <div className={styles.regionGrid}>
-          {regionsSorted.map((region) => {
-            const count = regionCounts[region.id] ?? 0;
-            return (
-              <Link
-                key={region.id}
-                to={`/explorar?region=${region.id}`}
-                className={styles.regionCard}
-              >
-                <span className={styles.regionInfo}>
-                  <span className={styles.regionCode}>{region.code}</span>
-                  <span className={styles.regionName}>{region.shortName}</span>
-                </span>
-                <span className={styles.regionCount}>{count}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className={styles.ctaBand} aria-labelledby="home-emprendedores">
-        <div>
-          <h2 id="home-emprendedores">¿Tienes un emprendimiento? Tu vitrina te espera.</h2>
-          <p>
-            Crea tu catálogo, cuenta tu historia, recibe consultas por WhatsApp y aparece en la búsqueda de
-            clientes de todo Chile. Sin comisiones ni intermediarios.
-          </p>
-        </div>
-        <div className={styles.ctaActions}>
-          <Link to="/panel/nuevo" className="btn btn-primary btn-lg">
-            Crear mi vitrina gratis
-          </Link>
-          <Link to="/explorar" className={`btn btn-lg ${styles.ctaSecondary}`}>
-            Explorar primero
-          </Link>
-        </div>
-      </section>
-    </div>
-  );
+          <div className={styles.exhibitContent}><span className={styles.exhibitCategory}>{getCategory(business.primaryCategory).shortName}</span><Link className={styles.exhibitTitle} to={'/vitrina/'+business.slug}>{business.name} <ArrowUpRight size={18}/></Link><p>{business.tagline}</p><span className={styles.exhibitLocation}><MapPin size={13}/>{business.regionId==='online'?'Atención online · Chile':business.commune+', '+getRegionName(business.regionId)}</span>{business.socials.instagram&&<a href={business.socials.instagram} target="_blank" rel="noopener noreferrer" className={styles.instagramLink}><Instagram size={15}/> Instagram <ArrowUpRight size={12}/></a>}</div>
+        </article>:<Link key={'slot-'+i} to="/publicar" className={styles.openSlot} aria-label={'Postular al espacio '+(i+1)+' gratuito'}>
+          <span className={styles.slotNumber}>N.º {String(i+1).padStart(2,'0')}</span><div className={styles.slotArt}><span><Plus size={28} strokeWidth={1.5}/></span></div><div><strong>Tu vitrina aquí</strong><small>Espacio disponible</small></div><span className={styles.slotCta}>Postular <ArrowUpRight size={14}/></span>
+        </Link>)}
+      </div>
+      {featured.length===0&&<p className={styles.emptyNote}>Aún no hay vitrinas destacadas. Sé parte de la primera edición.</p>}
+      <div className={styles.galleryFooter}><span>Solo negocios publicados · Sin anuncios de relleno</span><Link className={styles.viewAll} to="/explorar">Ver todos los negocios <ArrowRight size={16}/></Link></div>
+    </section>
+    <section className={styles.searchWrap} aria-label="Buscar en Vitrinea">
+      <form className={styles.searchBar} onSubmit={handleSearch} role="search"><label htmlFor="home-search" className="sr-only">Buscar emprendimientos</label><input id="home-search" type="search" placeholder="Busca por emprendimiento, oficio o comuna…" value={query} onChange={e=>setQuery(e.target.value)}/><button className="btn btn-primary" type="submit"><Search size={19}/> Buscar</button></form>
+      <p className={styles.searchHint}>{visibleBusinesses.length} {visibleBusinesses.length===1?'emprendimiento publicado':'emprendimientos publicados'} · Directorio abierto a todo Chile.</p>
+    </section>
+    <section className={styles.section} aria-labelledby="home-categorias"><div className={styles.sectionHead}><div><span className={styles.sectionKicker}>Explora por rubro</span><h2 id="home-categorias" className={styles.sectionTitle}>¿Qué estás buscando hoy?</h2></div><Link to="/explorar" className={styles.viewAll}>Ver todo <ArrowRight size={16}/></Link></div><div className={styles.categoryGrid}>{CATEGORIES.map(c=><Link to={'/explorar?categoria='+c.id} className={styles.categoryCard} key={c.id}><span className={styles.categoryIcon} style={{background:c.soft,color:c.color}}><CategoryIcon categoryId={c.id} size={20}/></span><span className={styles.categoryName}>{c.shortName}</span></Link>)}</div></section>
+    <section className={styles.section} aria-labelledby="home-regiones"><div className={styles.sectionHead}><div><span className={styles.sectionKicker}>Chile de punta a punta</span><h2 id="home-regiones" className={styles.sectionTitle}>Recorre por región</h2></div></div><div className={styles.regionGrid}><Link to="/explorar?region=online" className={styles.regionCard}><span className={styles.regionInfo}><span className={styles.regionCode}>CL</span><span className={styles.regionName}>Atención online</span></span><span className={styles.regionCount}>{regionCounts.online??0}</span></Link>{regionsSorted.map(r=><Link key={r.id} to={'/explorar?region='+r.id} className={styles.regionCard}><span className={styles.regionInfo}><span className={styles.regionCode}>{r.code}</span><span className={styles.regionName}>{r.shortName}</span></span><span className={styles.regionCount}>{regionCounts[r.id]??0}</span></Link>)}</div></section>
+    <section className={styles.ctaBand}><div><h2>Haz que descubran lo que haces.</h2><p>Publica tu perfil de Instagram y construye tu presencia en la vitrina. En esta etapa los espacios son gratuitos.</p></div><div className={styles.ctaActions}><Link to="/publicar" className="btn btn-primary btn-lg">Registrar mi negocio</Link></div></section>
+  </div>
 }

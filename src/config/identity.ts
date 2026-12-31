@@ -20,10 +20,10 @@ export const IDENTITY = {
     paper: '#FFFFFF',
   },
   /** Marca el almacenamiento local; cambia la versión si migras el esquema. */
-  storageKey: 'vitrinea:state:v1',
+  storageKey: 'vitrinea:production:v1',
   stateVersion: 1 as const,
   demoNotice:
-    'Contenido de demostración: los emprendimientos, precios y estadísticas son ficticios y no existen números de teléfono reales asociados.',
+    'Directorio de emprendimientos publicados. La inscripción y los espacios destacados son gratuitos en esta primera etapa.',
 } as const;
 
 export const CURRENCY_FORMAT = new Intl.NumberFormat(IDENTITY.locale, {

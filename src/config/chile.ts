@@ -477,6 +477,9 @@ export const REGION_MAP: Record<string, Region> = REGIONS.reduce<Record<string, 
   {},
 );
 
+export const ONLINE_REGION: Region = { id: 'online', code: 'CL', name: 'Atención online en Chile', shortName: 'Chile', communes: ['Atención online'] };
+REGION_MAP[ONLINE_REGION.id] = ONLINE_REGION;
+
 export const TOTAL_COMMUNES = REGIONS.reduce((total, region) => total + region.communes.length, 0);
 
 export function getRegion(id: string | null | undefined): Region | undefined {
