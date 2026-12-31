@@ -29,7 +29,7 @@ export function HomePage() {
       <div className={styles.exhibitionHeader}>
         <div className={styles.heroTextBlock}>
           <h1 id="hero" className={styles.heroTitle}>Lo bueno está <em>cerca de ti.</em></h1>
-          <p className={styles.heroText}>Emprendimientos de Chile.</p>
+          <div className={styles.heroText}><span>Emprendimientos de Chile.</span><Link to="/publicar" className={styles.heroFree}>Publica gratis <ArrowRight size={14} aria-hidden="true"/></Link></div>
         </div>
       </div>
       <div className={styles.cabinet}>
