@@ -18,7 +18,7 @@ export function catalogueBusiness(entry:CatalogEntry): Business {
     template: 'editorial', hours: entry.hours || [], delivery: entry.delivery || [], deliveryStatus: entry.deliveryStatus, deliveryDetails: entry.deliveryDetails,
     socials: { instagram: entry.instagram, ...(entry.website ? { website: entry.website } : {}) },
     isNew: (Date.now() - Date.parse(entry.createdAt)) < 30 * 86400000,
-    featured: entry.featured === true, isDemo: false, createdAt: entry.createdAt,
+    featured: entry.featured === true, isDemo: false, createdAt: entry.createdAt, updatedAt: entry.updatedAt || entry.createdAt,
     stats: { visits: 0, favorites: 0, contacts: 0 },
   };
 }

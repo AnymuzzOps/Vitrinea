@@ -4,6 +4,7 @@ import {
   effectivePrice,
   formatCLP,
   formatDate,
+  formatUpdatedAt,
   formatNumber,
   formatPriceLabel,
   isOnOffer,
@@ -65,3 +66,5 @@ describe('fechas, números y plurales', () => {
     expect(pluralize(1234, 'visita', 'visitas')).toBe('1.234 visitas');
   });
 });
+
+it('formatea el tiempo desde la última publicación aprobada',()=>{const now=Date.parse('2026-12-31T15:00:00Z');expect(formatUpdatedAt('2026-12-31T14:59:55Z',now)).toBe('Actualizado recién');expect(formatUpdatedAt('2026-12-31T14:20:00Z',now)).toBe('Actualizado hace 40 min');expect(formatUpdatedAt('2026-12-30T12:00:00Z',now)).toBe('Actualizado hace 1 día');expect(formatUpdatedAt(undefined,now)).toBe('');});

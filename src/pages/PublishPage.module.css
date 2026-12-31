@@ -9,3 +9,7 @@
 .profilePreview{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .profilePreview img{width:86px;height:86px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:14px;flex:none}
 .profilePreview button{width:auto}
+
+.updateNotice,.duplicateNotice{padding:12px 14px;border-radius:12px;background:var(--teal-soft);color:var(--teal-ink);border:1px solid var(--line);display:grid;gap:5px;font-size:.86rem;line-height:1.45}
+.updateNotice p,.duplicateNotice p{color:var(--ink-2);font-size:.84rem;margin:0}
+.duplicateNotice{background:var(--sun-soft);color:var(--sun-ink)}

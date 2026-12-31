@@ -368,3 +368,5 @@
  .viewerPanel{padding:8px}
  .viewerImage img{max-height:calc(100dvh - 155px)}
 }
+
+.updatedStamp{display:inline-flex;align-items:center;gap:6px;color:var(--teal-ink);font-size:.8rem;font-weight:650}.updatedStamp svg{flex:none}

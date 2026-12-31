@@ -152,3 +152,5 @@
 .profileImage img{width:100%;height:100%;object-fit:contain;transform:none!important}
 .profileImage[hidden]{display:none}
 .title{overflow-wrap:anywhere}
+
+.updatedStamp{display:flex;align-items:center;gap:5px;color:var(--teal-ink);font-size:.75rem;font-weight:650}.updatedStamp svg{flex:none}

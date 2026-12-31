@@ -52,3 +52,16 @@ export function pluralize(count: number, singular: string, plural: string): stri
   const safeCount = typeof count === 'number' && Number.isFinite(count) ? count : 0;
   return `${formatNumber(safeCount)} ${safeCount === 1 ? singular : plural}`;
 }
+
+/** Tiempo desde la última edición publicada. Nunca se confunde con estado "abierto ahora". */
+export function formatUpdatedAt(iso:string|undefined,now=Date.now()):string {
+ if(!iso)return '';
+ const t=Date.parse(iso);if(!Number.isFinite(t))return '';
+ const seconds=Math.max(0,Math.floor((now-t)/1000));
+ if(seconds<60)return 'Actualizado recién';
+ const minutes=Math.floor(seconds/60);if(minutes<60)return `Actualizado hace ${minutes} min`;
+ const hours=Math.floor(minutes/60);if(hours<24)return `Actualizado hace ${hours} ${hours===1?'hora':'horas'}`;
+ const days=Math.floor(hours/24);if(days<30)return `Actualizado hace ${days} ${days===1?'día':'días'}`;
+ if(days<365){const months=Math.floor(days/30);return `Actualizado hace ${months} ${months===1?'mes':'meses'}`;}
+ const years=Math.floor(days/365);return `Actualizado hace ${years} ${years===1?'año':'años'}`;
+}

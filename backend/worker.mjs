@@ -114,8 +114,8 @@ export default {async fetch(req,env) {
   if(u.pathname==='/admin')return await admin(req,env);
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(req)});
   if(u.pathname==='/api/catalog'&&req.method==='GET'){
-   const {results}=await env.DB.prepare("SELECT id,payload,created_at FROM submissions WHERE status='published' ORDER BY created_at LIMIT 1000").all();
-   return json(req,{businesses:results.map(r=>({...JSON.parse(r.payload),createdAt:r.created_at}))});
+   const {results}=await env.DB.prepare("SELECT s.id,s.payload,s.created_at,s.reviewed_at,(SELECT MIN(h.created_at) FROM submissions h WHERE h.handle=s.handle AND h.status IN ('published','superseded')) AS first_created_at FROM submissions s WHERE s.status='published' ORDER BY first_created_at LIMIT 1000").all();
+   return json(req,{businesses:results.map(r=>({...JSON.parse(r.payload),createdAt:r.first_created_at||r.created_at,updatedAt:r.reviewed_at||r.created_at}))});
   }
   if(u.pathname==='/api/feedback'&&req.method==='POST'){
    if(!FRONTENDS.has(req.headers.get('Origin')))return json(req,{error:'Origen no autorizado.'},403);

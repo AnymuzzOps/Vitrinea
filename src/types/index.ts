@@ -101,6 +101,8 @@ export interface Business {
   isDemo: boolean;
   ownerId?: string;
   createdAt: string;
+  /** Fecha de última publicación o actualización aprobada por el administrador. */
+  updatedAt?: string;
   stats: BusinessStats;
 }
 

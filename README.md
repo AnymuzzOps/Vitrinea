@@ -34,3 +34,5 @@ El workflow de Pages ejecuta typecheck, unitarias, compilación y prueba en Chro
 La aplicación también está preparada para compilar en la raíz de un subdominio `pages.dev`; consulta [CLOUDFLARE.md](CLOUDFLARE.md). No desactives GitHub Pages hasta comprobar las inscripciones, el catálogo y el panel desde el nuevo dominio.
 
 También admite despliegues de archivos estáticos en Cloudflare Workers con `wrangler.worker.jsonc`.
+
+Las fichas muestran el tiempo desde la última aprobación real (no una garantía de que el local esté abierto). Una postulación posterior con el mismo Instagram reemplaza los datos al aprobarse, conserva las imágenes no sustituidas y no crea un duplicado.

@@ -1,11 +1,11 @@
 import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, MapPin, Sparkles } from 'lucide-react';
+import { Heart, MapPin, Sparkles, Clock } from 'lucide-react';
 import type { Business } from '../../types';
 import { getCategory } from '../../config/categories';
 import { getRegionName } from '../../config/chile';
 import { resolveImageSrc } from '../../utils/images';
-import { formatNumber } from '../../utils/format';
+import { formatNumber, formatUpdatedAt, formatDate } from '../../utils/format';
 import { useApp } from '../../state/AppContext';
 import { CategoryIcon } from './CategoryIcon';
 import styles from './BusinessCard.module.css';
@@ -18,6 +18,8 @@ export const BusinessCard = memo(function BusinessCard({ business }: BusinessCar
   const { isFavorite, toggleFavorite, state } = useApp();
   const category = getCategory(business.primaryCategory);
   const favorite = isFavorite(business.id);
+  const lastUpdated=business.updatedAt||business.createdAt;
+  const updatedLabel=formatUpdatedAt(lastUpdated);
   const offerCount = useMemo(
     () =>
       state.products.reduce(
@@ -94,6 +96,7 @@ export const BusinessCard = memo(function BusinessCard({ business }: BusinessCar
           <Link to={`/vitrina/${business.slug}`}>{business.name}</Link>
         </h3>
         <p className={styles.tagline}>{business.tagline}</p>
+        {updatedLabel&&<time className={styles.updatedStamp} dateTime={lastUpdated} title={'Última publicación aprobada: '+formatDate(lastUpdated)}><Clock size={13} aria-hidden="true"/> {updatedLabel}</time>}
 
         <div className={styles.meta}>
           <span className={styles.metaItem}>

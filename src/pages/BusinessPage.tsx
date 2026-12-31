@@ -24,6 +24,7 @@ import { DELIVERY_LABELS } from '../config/labels';
 import { getContrastText, getInitials, resolveImageSrc } from '../utils/images';
 import { buildBusinessInquiryMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import { shareContent } from '../utils/share';
+import { formatUpdatedAt, formatDate } from '../utils/format';
 import { ProductCard } from '../components/ui/ProductCard';
 import styles from './BusinessPage.module.css';
 
@@ -68,6 +69,8 @@ export function BusinessPage() {
   const favorite = isFavorite(business.id);
   const followed = isFollowed(business.id);
   const brandText = getContrastText(business.brandColor);
+  const lastUpdated=business.updatedAt||business.createdAt;
+  const updatedLabel=formatUpdatedAt(lastUpdated);
   const waUrl = buildWhatsAppUrl(business.whatsapp, buildBusinessInquiryMessage(business.name));
   const gallery = business.gallery.filter((src) => src && src !== business.cover).slice(0, 6);
   const photos=[business.cover,...gallery];
@@ -159,6 +162,7 @@ export function BusinessPage() {
                 <MapPin size={16} aria-hidden="true" />
                 {business.regionId === 'online' ? 'Atención online · Chile' : business.commune + ', ' + getRegionName(business.regionId)}
               </span>
+              {updatedLabel&&<time className={styles.updatedStamp} dateTime={lastUpdated} title={'Última publicación aprobada: '+formatDate(lastUpdated)}><Clock size={15} aria-hidden="true"/> {updatedLabel}</time>}
             </div>
 
             <div className={styles.actions}>

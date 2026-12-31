@@ -32,6 +32,7 @@ try{
   await gallery.getByRole('link',{name:'Ver vitrina de BCM IA'}).click();
   await page.getByRole('heading',{name:'BCM IA',exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Contactar por Instagram'}).getAttribute('href'),'https://www.instagram.com/ia.bcm/');
+  await page.locator('time').first().waitFor();assert.match(await page.locator('time').first().textContent(),/Actualizado/);
   const website=page.getByRole('link',{name:'Visitar sitio web',exact:true});assert.equal(await website.getAttribute('href'),'https://ia-bcm.pages.dev/');assert.equal(await website.getAttribute('target'),'_blank');
   await page.getByRole('button',{name:'Ampliar fotografía 1 de BCM IA'}).click();
   const dialog=page.getByRole('dialog',{name:'Galería de BCM IA'});await dialog.waitFor();
@@ -46,6 +47,9 @@ try{
 
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Vitrina overflow '+width);
   await page.goto(base+'#/publicar');
+  await page.getByText('¿Ya tienes una vitrina?',{exact:true}).waitFor();
+  await page.getByPlaceholder('@mi.emprendimiento o enlace del perfil').fill('@ia.bcm');
+  await page.getByText('Encontramos la ficha de BCM IA.',{exact:true}).waitFor();
   await page.getByPlaceholder('@mi.emprendimiento o enlace del perfil').fill('@negocio.real');
   await page.getByPlaceholder('El nombre que ven tus clientes').fill('Negocio real');
   await page.getByPlaceholder('Por ejemplo, diseño web para emprendimientos').fill('Productos artesanales');
@@ -72,14 +76,15 @@ try{
   await page.getByText('BCM IA',{exact:true}).first().waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Explorar overflow '+width);
   await page.unroute('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog');
-  await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[{...sent,instagram:'https://www.instagram.com/negocio.real/',createdAt:'2026-12-31T14:00:00.000Z'}]},headers:{'Access-Control-Allow-Origin':'*'}}));
+  await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[{...sent,instagram:'https://www.instagram.com/negocio.real/',createdAt:'2026-12-31T14:00:00.000Z',updatedAt:'2026-12-31T14:20:00.000Z'}]},headers:{'Access-Control-Allow-Origin':'*'}}));
   await page.goto(base+'#/vitrina/negocio.real');await page.reload();await page.getByRole('heading',{name:'Negocio real',exact:true}).waitFor();
   await page.getByText('Lunes a viernes: 09:00 a 18:00',{exact:true}).waitFor();
+  assert.equal(await page.locator('time').first().getAttribute('datetime'),'2026-12-31T14:20:00.000Z');
   assert.equal(await page.locator('img[alt="Logo de Negocio real"]').getAttribute('src'),sent.logo);assert.equal(await page.locator('img[alt="Portada de Negocio real"]').getAttribute('src'),sent.cover);await page.getByText('Despacho a domicilio',{exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Visitar sitio web',exact:true}).getAttribute('href'),'https://ia-bcm.pages.dev/');
   const longName='BCM IA | Desarrollo Web y Soluciones Digitales para emprendimientos de Chile';
   await page.unroute('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog');
-  await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[{...sent,name:longName,instagram:'https://www.instagram.com/negocio.real/',createdAt:'2026-12-31T14:00:00.000Z'}]},headers:{'Access-Control-Allow-Origin':'*'}}));
+  await page.route('https://vitrinea-publicaciones.spunkydrive.chatgpt.site/api/catalog',r=>r.fulfill({json:{businesses:[{...sent,name:longName,instagram:'https://www.instagram.com/negocio.real/',createdAt:'2026-12-31T14:00:00.000Z',updatedAt:'2026-12-31T14:20:00.000Z'}]},headers:{'Access-Control-Allow-Origin':'*'}}));
   await page.goto(base);await page.reload();
   const longCard=page.getByRole('link',{name:'Ver vitrina de '+longName});await longCard.waitFor();
   const longTitle=longCard.locator('strong');assert.equal(await longTitle.textContent(),longName);

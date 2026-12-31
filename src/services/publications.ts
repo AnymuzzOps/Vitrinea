@@ -3,7 +3,7 @@ export const PUBLICATIONS_ORIGIN = (import.meta.env.VITE_PUBLICATIONS_ORIGIN?.tr
 export const PUBLICATIONS_ADMIN = PUBLICATIONS_ORIGIN + '/admin';
 export interface CatalogEntry {
  handle:string; name:string; tagline:string; description:string; primaryCategory:string; regionId:string; commune:string;
- instagram:string; website?:string; cover?:string; logo?:string; gallery?:string[]; featured:boolean; createdAt:string; hours?:string[]; delivery?:DeliveryMethod[]; deliveryStatus?:DeliveryStatus; deliveryDetails?:string;
+ instagram:string; website?:string; cover?:string; logo?:string; gallery?:string[]; featured:boolean; createdAt:string; updatedAt?:string; hours?:string[]; delivery?:DeliveryMethod[]; deliveryStatus?:DeliveryStatus; deliveryDetails?:string;
 }
 /** Acepta dominios escritos sin protocolo, sin depender de la validación nativa de URL. */
 export function normalizePublicUrl(value:string):string|null {
