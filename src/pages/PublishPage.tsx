@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CheckCircle2, Image, Instagram, ShieldCheck, Store } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Image, Camera, ShieldCheck, Store } from 'lucide-react';
 import { CATEGORIES } from '../config/categories';
 import { REGIONS, ONLINE_REGION, getRegion } from '../config/chile';
 import { useApp } from '../state/AppContext';
@@ -69,7 +69,7 @@ export function PublishPage() {
     <div className={styles.layout}>
       <form className={styles.form} onSubmit={submit}>
         <h2>Datos públicos</h2>
-        <label className="field"><span className="field-label"><Instagram size={16}/> Perfil de Instagram</span><input className="input" placeholder="@mi.emprendimiento o enlace del perfil" value={instagram} onChange={e=>{setInstagram(e.target.value);setIssueLink('')}} required maxLength={200}/>{handle&&<small className="field-hint">Perfil: @{handle}{duplicate?' · Si se aprueba, se actualizará la ficha existente.':''}</small>}</label>
+        <label className="field"><span className="field-label"><Camera size={16}/> Perfil de Instagram</span><input className="input" placeholder="@mi.emprendimiento o enlace del perfil" value={instagram} onChange={e=>{setInstagram(e.target.value);setIssueLink('')}} required maxLength={200}/>{handle&&<small className="field-hint">Perfil: @{handle}{duplicate?' · Si se aprueba, se actualizará la ficha existente.':''}</small>}</label>
         <label className="field"><span className="field-label">Nombre del negocio</span><input className="input" value={name} onChange={e=>{setName(e.target.value);setIssueLink('')}} required maxLength={80} placeholder="El nombre que ven tus clientes"/></label>
         <label className="field"><span className="field-label">¿Qué haces?</span><input className="input" value={tagline} onChange={e=>{setTagline(e.target.value);setIssueLink('')}} required maxLength={120} placeholder="Por ejemplo, diseño web para emprendimientos"/></label>
         <label className="field"><span className="field-label">Descripción</span><textarea className="textarea" value={description} onChange={e=>{setDescription(e.target.value);setIssueLink('')}} required maxLength={650} placeholder="Cuenta qué ofreces, cómo trabajas y para quién."/><small className="field-hint">{description.length}/650</small></label>

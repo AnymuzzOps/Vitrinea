@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Instagram, MapPin, Plus, Search, Store } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Camera, MapPin, Plus, Search, Store } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { CATEGORIES, getCategory } from '../config/categories';
 import { REGIONS, getRegionName } from '../config/chile';
@@ -43,7 +43,7 @@ export function HomePage() {
             <img src={resolveImageSrc(business.cover)} alt={'Portada de '+business.name} loading={i===0?'eager':'lazy'} decoding="async" referrerPolicy="no-referrer" onError={e=>{if(!e.currentTarget.src.endsWith('/images/businesses/placeholder.svg'))e.currentTarget.src=resolveImageSrc(FALLBACK_COVER)}}/>
             <span className={styles.exhibitNo}>N.º {String(i+1).padStart(2,'0')}</span>
           </Link>
-          <div className={styles.exhibitContent}><span className={styles.exhibitCategory}>{getCategory(business.primaryCategory).shortName}</span><Link className={styles.exhibitTitle} to={'/vitrina/'+business.slug}>{business.name} <ArrowUpRight size={18}/></Link><p>{business.tagline}</p><span className={styles.exhibitLocation}><MapPin size={13}/>{business.regionId==='online'?'Atención online · Chile':business.commune+', '+getRegionName(business.regionId)}</span>{business.socials.instagram&&<a href={business.socials.instagram} target="_blank" rel="noopener noreferrer" className={styles.instagramLink}><Instagram size={15}/> Instagram <ArrowUpRight size={12}/></a>}</div>
+          <div className={styles.exhibitContent}><span className={styles.exhibitCategory}>{getCategory(business.primaryCategory).shortName}</span><Link className={styles.exhibitTitle} to={'/vitrina/'+business.slug}>{business.name} <ArrowUpRight size={18}/></Link><p>{business.tagline}</p><span className={styles.exhibitLocation}><MapPin size={13}/>{business.regionId==='online'?'Atención online · Chile':business.commune+', '+getRegionName(business.regionId)}</span>{business.socials.instagram&&<a href={business.socials.instagram} target="_blank" rel="noopener noreferrer" className={styles.instagramLink}><Camera size={15}/> Instagram <ArrowUpRight size={12}/></a>}</div>
         </article>:<Link key={'slot-'+i} to="/publicar" className={styles.openSlot} aria-label={'Postular al espacio '+(i+1)+' gratuito'}>
           <span className={styles.slotNumber}>N.º {String(i+1).padStart(2,'0')}</span><div className={styles.slotArt}><span><Plus size={28} strokeWidth={1.5}/></span></div><div><strong>Tu vitrina aquí</strong><small>Espacio disponible</small></div><span className={styles.slotCta}>Postular <ArrowUpRight size={14}/></span>
         </Link>)}
