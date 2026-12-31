@@ -19,3 +19,14 @@ El frontend usa actualmente la API persistente de ChatGPT Sites/Cloudflare D1. L
 Para una futura migración del backend bajo una cuenta Cloudflare propia, el cliente acepta la variable de compilación `VITE_PUBLICATIONS_ORIGIN` con el origen HTTPS del Worker. El backend y las migraciones están en `backend/`. No migrar ni desactivar la base actual hasta exportar y verificar los registros, las sugerencias y la autenticación del administrador.
 
 [Documentación oficial de integración Git](https://developers.cloudflare.com/pages/get-started/git-integration/) · [Configuración de build](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+
+## Alternativa: Workers con archivos estáticos (también gratis)
+
+Si al importar Git el panel muestra "Configura tu proyecto Worker", usa esta alternativa. `wrangler.jsonc` despliega el frontend Vite desde `dist` sin ejecutar un Worker para las solicitudes estáticas. No activa planes de pago.
+
+- Nombre: `vitrinea`
+- Compilación: `VITE_BASE_PATH=/ npm run build`
+- Implementación: `npx wrangler deploy`
+- Compilaciones de vista previa: puedes desactivarlas durante el lanzamiento.
+
+La dirección será un subdominio `workers.dev` de tu cuenta. Comparte la dirección real para habilitar la API de publicaciones. [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/).

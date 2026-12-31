@@ -32,3 +32,5 @@ El workflow de Pages ejecuta typecheck, unitarias, compilación y prueba en Chro
 ## Alojamiento gratuito en Cloudflare Pages
 
 La aplicación también está preparada para compilar en la raíz de un subdominio `pages.dev`; consulta [CLOUDFLARE.md](CLOUDFLARE.md). No desactives GitHub Pages hasta comprobar las inscripciones, el catálogo y el panel desde el nuevo dominio.
+
+También admite despliegues de archivos estáticos en Cloudflare Workers con `wrangler.jsonc`.
