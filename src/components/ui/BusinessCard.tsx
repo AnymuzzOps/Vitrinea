@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, MapPin, Sparkles, Clock } from 'lucide-react';
+import { Heart, MapPin, NewTag, Clock } from './VitrineaIcons';
 import type { Business } from '../../types';
 import { getCategory } from '../../config/categories';
 import { getRegionName } from '../../config/chile';
@@ -59,7 +59,7 @@ export const BusinessCard = memo(function BusinessCard({ business }: BusinessCar
       <div className={styles.badges}>
         {business.isNew && (
           <span className="badge badge-brand">
-            <Sparkles size={12} aria-hidden="true" />
+            <NewTag size={12} aria-hidden="true" />
             Nuevo
           </span>
         )}

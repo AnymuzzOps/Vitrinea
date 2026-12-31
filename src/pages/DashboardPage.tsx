@@ -10,7 +10,7 @@ import {
   Plus,
   Store,
   Trash2,
-} from 'lucide-react';
+} from '../components/ui/VitrineaIcons';
 import { useApp } from '../state/AppContext';
 import type { Availability, Business, Product, ProductKind } from '../types';
 import { AVAILABILITY_LABELS, PRODUCT_KIND_LABELS } from '../config/labels';

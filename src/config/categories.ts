@@ -59,7 +59,7 @@ export const CATEGORIES: Category[] = [
     name: 'Belleza y cuidado personal',
     shortName: 'Belleza',
     description: 'Cosmética, peluquería, uñas y autocuidado.',
-    icon: 'sparkles',
+    icon: 'beauty',
     color: '#B83280',
     soft: '#FAE9F3',
     subcategories: [

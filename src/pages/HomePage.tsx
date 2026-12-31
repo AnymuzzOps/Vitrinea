@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Plus, Search, MessageCircle, Store } from 'lucide-react';
+import { ArrowRight, Plus, Search, MessageCircle, Store } from '../components/ui/VitrineaIcons';
 import { useApp } from '../state/AppContext';
 import { CATEGORIES, getCategory } from '../config/categories';
 import { REGIONS } from '../config/chile';

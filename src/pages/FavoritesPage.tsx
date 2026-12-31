@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, Heart } from 'lucide-react';
+import { Compass, Heart } from '../components/ui/VitrineaIcons';
 import { useApp } from '../state/AppContext';
 import { BusinessCard } from '../components/ui/BusinessCard';
 import styles from './FavoritesPage.module.css';

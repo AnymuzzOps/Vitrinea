@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, Moon, RotateCcw, Save, Sun } from 'lucide-react';
+import { LogOut, Moon, RotateCcw, Save, Sun } from '../components/ui/VitrineaIcons';
 import { useApp } from '../state/AppContext';
 import { CATEGORIES } from '../config/categories';
 import { REGIONS, getRegion } from '../config/chile';

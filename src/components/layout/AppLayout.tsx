@@ -11,7 +11,7 @@ import {
   Moon,
   Sun,
   X,
-} from 'lucide-react';
+} from '../ui/VitrineaIcons';
 import { useApp } from '../../state/AppContext';
 import { IDENTITY } from '../../config/identity';
 import { PUBLICATIONS_ADMIN } from '../../services/publications';
