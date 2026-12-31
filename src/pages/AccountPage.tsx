@@ -32,7 +32,7 @@ export function AccountPage() {
     return (
       <div className={`container ${styles.page}`}>
         <header>
-          <span className={styles.kicker}>Mi cuenta</span>
+          
           <h1 className={styles.title}>Inicia sesión para ver tu perfil</h1>
         </header>
         <div className={styles.guest}>
@@ -91,7 +91,7 @@ export function AccountPage() {
   return (
     <div className={`container ${styles.page}`}>
       <header>
-        <span className={styles.kicker}>Mi cuenta</span>
+        
         <h1 className={styles.title}>Hola, {currentUser.name.split(' ')[0]}</h1>
         <p className={styles.subtitle}>
           {currentUser.email} · {currentUser.provider === 'demo' ? 'Cuenta de demostración' : 'Cuenta local'}

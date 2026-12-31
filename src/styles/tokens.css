@@ -2,8 +2,8 @@
 :root {
   color-scheme: light;
 
-  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
-  --font-body: 'DM Sans Variable', 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Alegreya', Georgia, serif;
+  --font-body: 'Atkinson Hyperlegible Next', Arial, sans-serif;
 
   --bg: #efe6d6;
   --bg-soft: #f4ecde;

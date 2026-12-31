@@ -89,7 +89,7 @@ export function ExplorePage() {
   return (
     <div className={`container ${styles.page}`}>
       <header className={styles.head}>
-        <span className={styles.kicker}>Catálogo nacional</span>
+        
         <h1 className={styles.title}>Explora lo que se hace cerca de ti</h1>
         <p className={styles.subtitle}>
           Busca entre emprendimientos, productos y servicios de las 16 regiones. Filtra por comuna, rubro,

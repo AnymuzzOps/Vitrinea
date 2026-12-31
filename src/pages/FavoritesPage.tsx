@@ -25,7 +25,7 @@ export function FavoritesPage() {
   return (
     <div className={`container ${styles.page}`}>
       <header>
-        <span className={styles.kicker}>Tu colección</span>
+        
         <h1 className={styles.title}>Favoritos y emprendimientos que sigues</h1>
         <p className={styles.subtitle}>
           Guarda las vitrinas que te gustan para volver cuando quieras. Todo se conserva en este navegador.

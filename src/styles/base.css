@@ -42,10 +42,13 @@ h6 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.06;
+  letter-spacing: 0;
+  line-height: 1.12;
   color: var(--ink);
 }
+
+h1 { letter-spacing: -0.01em; line-height: 1.08; }
+h4, h5, h6 { letter-spacing: 0.005em; line-height: 1.2; }
 
 p {
   margin: 0;
@@ -173,7 +176,8 @@ ol {
 .btn-primary {
   background: var(--brand-solid);
   color: var(--on-brand);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--brand-solid) 26%, transparent);
+  border-color: var(--brand-solid);
+  box-shadow: none;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -333,9 +337,10 @@ ol {
 .input:focus,
 .select:focus,
 .textarea:focus {
-  outline: none;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
   border-color: var(--focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent);
+  box-shadow: none;
 }
 
 .input[aria-invalid='true'],

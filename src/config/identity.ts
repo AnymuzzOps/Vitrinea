@@ -7,7 +7,7 @@ export const IDENTITY = {
   name: 'Vitrinea',
   slogan: 'Descubre lo que se hace cerca de ti',
   description:
-    'La vitrina comercial digital de Chile: emprendimientos, productos y servicios de las 16 regiones en un solo lugar.',
+    'Busca emprendimientos, productos y servicios por rubro y comuna en las 16 regiones de Chile; conoce su trabajo y contacta directamente con cada negocio.',
   locale: 'es-CL',
   currency: 'CLP',
   country: 'Chile',

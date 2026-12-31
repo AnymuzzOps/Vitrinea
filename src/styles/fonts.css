@@ -1,0 +1,15 @@
+/* Tipografías libres y alojadas en Vitrinea (SIL OFL). */
+@font-face {
+  font-family: 'Alegreya';
+  src: url('../assets/fonts/alegreya.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../assets/fonts/atkinson-next.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
