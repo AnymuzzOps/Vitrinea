@@ -53,15 +53,17 @@ async function readLimited(req) {
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_BODY){await reader.cancel();throw Error('La solicitud es demasiado grande.');}text+=decoder.decode(value,{stream:true});}text+=decoder.decode();return JSON.parse(text);}
  finally{reader.releaseLock();}
 }
-async function admin(req,env,u) {
+async function admin(req,env) {
  if(!await owner(req)){
    if(!req.headers.get('oai-authenticated-user-id')&&req.method==='GET')return html('<h1>Administración de Vitrinea</h1><p>Acceso reservado al propietario.</p><a href="/signin-with-chatgpt?return_to=%2Fadmin">Ingresar con ChatGPT</a>',401);
    return html('<h1>Acceso no autorizado</h1><p>Esta área es solo para el propietario de Vitrinea.</p>',403);
  }
  if(req.method==='POST'){
-   if(req.headers.get('Origin')!==u.origin)return html('<h1>Solicitud no autorizada</h1>',403);
-   const form=await req.formData(),id=form.get('id'),decision=form.get('decision');
+   const form=await req.formData(),id=form.get('id'),decision=form.get('decision'),token=form.get('csrf');
+   if(typeof token!=='string'||!/^[-a-f0-9]{72}$/.test(token))return html('<h1>La sesión del formulario expiró</h1><p>Tu inscripción sigue guardada. <a href="/admin">Vuelve al panel y repite la acción</a>.</p>',403);
    if(typeof id!=='string'||!/^[-a-f0-9]{36}$/.test(id)||!['published','rejected'].includes(decision))return html('<h1>Solicitud inválida</h1>',400);
+   const consumed=await env.DB.prepare('DELETE FROM admin_tokens WHERE token=? AND user_id=? AND expires_at>? RETURNING token').bind(token,req.headers.get('oai-authenticated-user-id'),Date.now()).first();
+   if(!consumed)return html('<h1>La sesión del formulario expiró</h1><p>Tu inscripción sigue guardada. <a href="/admin">Vuelve al panel y repite la acción</a>.</p>',403);
    const row=await env.DB.prepare("SELECT handle FROM submissions WHERE id=? AND status='pending'").bind(id).first();
    if(row){
      const now=new Date().toISOString();
@@ -70,17 +72,21 @@ async function admin(req,env,u) {
      actions.push(env.DB.prepare("UPDATE submissions SET status=?, reviewed_at=? WHERE id=? AND status='pending'").bind(decision,now,id));
      await env.DB.batch(actions);
    }
-   return Response.redirect(u.origin+'/admin',303);
+   return new Response(null,{status:303,headers:{Location:'/admin','Cache-Control':'no-store'}});
  }
  if(req.method!=='GET')return html('<h1>Método no permitido</h1>',405);
  const {results}=await env.DB.prepare("SELECT id,payload,created_at FROM submissions WHERE status='pending' ORDER BY created_at LIMIT 100").all();
- const rows=results.map(row=>{const b=JSON.parse(row.payload);return '<article><h2>'+esc(b.name)+'</h2><p><a href="'+esc(b.instagram)+'" rel="noreferrer" target="_blank">@'+esc(b.handle)+'</a> · '+esc(b.commune)+'</p><p><b>'+esc(b.tagline)+'</b></p><p>'+esc(b.description)+'</p>'+(b.website?'<p><a href="'+esc(b.website)+'" rel="noreferrer" target="_blank">Ver sitio web</a></p>':'')+(b.cover?'<p><img src="'+esc(b.cover)+'" alt="Portada solicitada" referrerpolicy="no-referrer"></p>':'')+'<small>'+(b.featured?'Solicita espacio destacado · ':'')+esc(row.created_at.slice(0,10))+'</small><form method="post" action="/admin"><input type="hidden" name="id" value="'+esc(row.id)+'"><button name="decision" value="published">Aprobar y publicar</button><button name="decision" value="rejected">Rechazar</button></form></article>'}).join('');
+ const csrf=crypto.randomUUID()+crypto.randomUUID();
+ if(results.length){
+  await env.DB.batch([env.DB.prepare('DELETE FROM admin_tokens WHERE expires_at<=?').bind(Date.now()),env.DB.prepare('INSERT INTO admin_tokens(token,user_id,expires_at) VALUES(?,?,?)').bind(csrf,req.headers.get('oai-authenticated-user-id'),Date.now()+30*60*1000)]);
+ }
+ const rows=results.map(row=>{const b=JSON.parse(row.payload);return '<article><h2>'+esc(b.name)+'</h2><p><a href="'+esc(b.instagram)+'" rel="noreferrer" target="_blank">@'+esc(b.handle)+'</a> · '+esc(b.commune)+'</p><p><b>'+esc(b.tagline)+'</b></p><p>'+esc(b.description)+'</p>'+(b.website?'<p><a href="'+esc(b.website)+'" rel="noreferrer" target="_blank">Ver sitio web</a></p>':'')+(b.cover?'<p><img src="'+esc(b.cover)+'" alt="Portada solicitada" referrerpolicy="no-referrer"></p>':'')+'<small>'+(b.featured?'Solicita espacio destacado · ':'')+esc(row.created_at.slice(0,10))+'</small><form method="post" action="/admin"><input type="hidden" name="id" value="'+esc(row.id)+'"><input type="hidden" name="csrf" value="'+esc(csrf)+'"><button name="decision" value="published">Aprobar y publicar</button><button name="decision" value="rejected">Rechazar</button></form></article>'}).join('');
  return html('<h1>Solicitudes de Vitrinea</h1><p>Revisa el perfil y la foto antes de publicar. Los datos aprobados aparecen en el directorio público.</p><p><a href="'+FRONTEND_URL+'">Volver a Vitrinea</a> · <a href="/signout-with-chatgpt?return_to=%2Fadmin">Cerrar sesión</a></p>'+(rows||'<article>No tienes solicitudes pendientes.</article>'));
 }
 export default {async fetch(req,env) {
  const u=new URL(req.url);
  try {
-  if(u.pathname==='/admin')return await admin(req,env,u);
+  if(u.pathname==='/admin')return await admin(req,env);
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(req)});
   if(u.pathname==='/api/catalog'&&req.method==='GET'){
    const {results}=await env.DB.prepare("SELECT id,payload,created_at FROM submissions WHERE status='published' ORDER BY created_at LIMIT 1000").all();

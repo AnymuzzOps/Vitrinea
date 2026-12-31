@@ -13,7 +13,7 @@ const data={handle:'prueba.local',name:'Taller de prueba',tagline:'Objetos artes
 const headers={Origin:origin,'Content-Type':'application/json'};
 const auth={'oai-authenticated-user-id':'test-owner','oai-authenticated-user-email':ownerEmail,Origin:host};
 const sqlite=new DatabaseSync(':memory:');
-for(const sql of readFileSync(new URL('./drizzle/0000_submissions.sql',import.meta.url),'utf8').split('--> statement-breakpoint'))sqlite.exec(sql);
+for(const migration of ['0000_submissions.sql','0001_admin_tokens.sql'])for(const sql of readFileSync(new URL('./drizzle/'+migration,import.meta.url),'utf8').split('--> statement-breakpoint'))sqlite.exec(sql);
 const DB={prepare(sql){const st=sqlite.prepare(sql);const wrap=(...args)=>({first:async()=>st.get(...args),all:async()=>({results:st.all(...args)}),run:async()=>({meta:{changes:st.run(...args).changes}})});return {...wrap(),bind:(...args)=>wrap(...args)}},async batch(actions){const results=[];sqlite.exec('BEGIN');try{for(const a of actions)results.push(await a.run());sqlite.exec('COMMIT');return results}catch(e){sqlite.exec('ROLLBACK');throw e}}};
 const call=(path,options)=>worker.fetch(new Request(host+path,options),{DB});
 test('API stores a real pending record, rejects duplicates, requires owner moderation, publishes after approval',async()=>{
@@ -25,7 +25,11 @@ test('API stores a real pending record, rejects duplicates, requires owner moder
  const duplicate=await call('/api/submissions',{method:'POST',headers,body:JSON.stringify(data)});assert.equal(duplicate.status,409);
  assert.deepEqual((await (await call('/api/catalog')).json()).businesses,[]);
  const noAccess=await call('/admin',{headers:{'oai-authenticated-user-id':'someone','oai-authenticated-user-email':'wrong@test'}});assert.equal(noAccess.status,403);
- const list=await call('/admin',{headers:auth});assert.equal(list.status,200);assert.match(await list.text(),/Taller de prueba/);
- const approved=await call('/admin',{method:'POST',headers:auth,body:new URLSearchParams({id:receipt.id,decision:'published'})});assert.equal(approved.status,303);
+ const list=await call('/admin',{headers:auth});assert.equal(list.status,200);const markup=await list.text();assert.match(markup,/Taller de prueba/);const csrf=markup.match(/name="csrf" value="([^"]+)"/)[1];
+ const missingToken=await call('/admin',{method:'POST',headers:auth,body:new URLSearchParams({id:receipt.id,decision:'published'})});assert.equal(missingToken.status,403);
+ const wrongUser=await call('/admin',{method:'POST',headers:{...auth,'oai-authenticated-user-id':'different'},body:new URLSearchParams({id:receipt.id,decision:'published',csrf})});assert.equal(wrongUser.status,403);
+ // The actual reverse proxy can supply a null or external Origin, not the worker URL.
+ const approved=await call('/admin',{method:'POST',headers:{...auth,Origin:'null'},body:new URLSearchParams({id:receipt.id,decision:'published',csrf})});assert.equal(approved.status,303);assert.equal(approved.headers.get('Location'),'/admin');
+ const replay=await call('/admin',{method:'POST',headers:auth,body:new URLSearchParams({id:receipt.id,decision:'published',csrf})});assert.equal(replay.status,403);
  const published=(await (await call('/api/catalog')).json()).businesses;assert.equal(published.length,1);assert.equal(published[0].handle,data.handle);assert.equal(published[0].name,data.name);
 });
